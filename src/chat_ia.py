@@ -1,17 +1,22 @@
 """
-Chat com um agente de IA (modelo de linguagem da Groq).
+Chat com um agente de IA (modelo de linguagem da Groq) ligado ao site.
 
-1ª parte (esta): um chat genérico que responde perguntas sobre Pokémon e VGC.
     papel do agente + tabela de tipos + fatos dos Pokémon citados (prompt de sistema)
     + histórico + pergunta -> API da Groq -> resposta
 
-Modelos de linguagem às vezes "alucinam" (ex.: dizer que Fada toma 4x de Dragão,
-quando Fada é imune). Para evitar isso, o próprio código calcula os fatos e
-manda junto: a tabela de tipos do projeto (src/tipos.py) e, para cada Pokémon
-citado na conversa, os tipos, status base, habilidades e fraquezas/resistências
-calculadas. O agente é instruído a confiar nesses fatos e não na memória dele.
-2ª parte (depois): ligar o chat ao time montado e às análises do site
-    (ex.: "quero um time com Umbreon" -> o agente devolve um time).
+1ª parte: chat genérico sobre Pokémon e VGC.
+    Modelos de linguagem às vezes "alucinam" (ex.: dizer que Fada toma 4x de Dragão,
+    quando Fada é imune). Para evitar isso, o próprio código calcula os fatos e
+    manda junto: a tabela de tipos do projeto (src/tipos.py) e, para cada Pokémon
+    citado na conversa, os tipos, status base, habilidades e fraquezas/resistências
+    calculadas. O agente é instruído a confiar nesses fatos e não na memória dele.
+2ª parte: o chat ligado ao time e aos algoritmos do site ("tool calling").
+    O agente não monta nem analisa times sozinho: ele pede para o site rodar uma
+    ferramenta (src/ferramentas_chat.py: ver o time, montar um time, trocas da IA,
+    build mais usada), recebe o resultado e só explica. Assim, "quero um time com
+    Umbreon" é respondido pelo Sistema de Recomendação + IA treinada do grupo.
+
+    pergunta -> agente pede ferramenta -> site roda -> resultado -> agente explica
 
 A interface (a bolinha no canto inferior direito) fica em src/tela_chat.py.
 Este arquivo não usa o Streamlit, para poder ser testado sem o site.
@@ -23,6 +28,7 @@ import re
 import requests
 
 from src import config, dados
+from src.ferramentas_chat import DEFINICOES, NOMES_BONITOS, executar
 from src.tipos import TIPOS, TIPOS_PT, efetividade, multiplicador
 
 PAPEL_DO_AGENTE = f"""Você é o assistente do site "Pokémon Champions Team AI", um trabalho de \
@@ -41,7 +47,19 @@ REGRA IMPORTANTE: para tipos, fraquezas, resistências, imunidades e status base
 a tabela de tipos e os fatos abaixo (calculados pelo código do site), nunca a sua memória. \
 Para um Pokémon de dois tipos, multiplique os dois valores da tabela (0 em qualquer um = imune). \
 Se um Pokémon citado não aparece nos fatos, ele não está nos dados da regulamentação atual \
-(ou o nome foi escrito diferente): avise isso em vez de inventar."""
+(ou o nome foi escrito diferente): avise isso em vez de inventar.
+
+FERRAMENTAS: você está ligado ao site e tem ferramentas que rodam os algoritmos do grupo \
+(Sistema de Recomendação por co-ocorrência do Smogon e uma IA treinada com batalhas reais do \
+Showdown). Use-as em vez da sua memória:
+- Pergunta sobre "meu time" (fraquezas, nota, o que melhorar): chame ver_meu_time.
+- Pedido de time ("quero um time com Umbreon", "monta um time de chuva", "completa meu time"): \
+chame montar_time. NUNCA escreva um time inventado por você. Para um estilo (chuva, sol, Trick \
+Room...), escolha 1 ou 2 Pokémon típicos do estilo e passe em "pokemon". Depois apresente o time \
+que a ferramenta devolveu (sem trocar nada), diga a nota da IA e explique em poucas frases por \
+que esses Pokémon combinam. Avise que o botão "Colocar no time" abaixo da resposta preenche os cards.
+- "Quem eu troco?": chame sugerir_trocas. "Qual a build do X?": chame build_do_pokemon.
+Se uma ferramenta avisar um problema (ex.: duas Megas), explique o problema ao usuário."""
 
 MAX_POKEMON_NOS_FATOS = 6  # quantos Pokémon citados entram nos fatos (para o prompt não crescer demais)
 
@@ -140,24 +158,37 @@ class ErroDoChat(Exception):
     """Erro com uma mensagem amigável para mostrar no chat."""
 
 
-def _pedir(mensagens: list[dict], chave: str, modelo: str, post) -> requests.Response:
+def _pedir(mensagens: list[dict], chave: str, modelo: str, post,
+           ferramentas: list[dict] | None = None) -> requests.Response:
     corpo = {"model": modelo, "messages": mensagens, "temperature": config.CHAT_TEMPERATURA,
              "max_tokens": config.CHAT_MAX_TOKENS}
+    if ferramentas:
+        corpo["tools"] = ferramentas
+        corpo["tool_choice"] = "auto"
     if modelo.startswith("openai/gpt-oss"):
         corpo["reasoning_effort"] = "low"  # pensa pouco: responde mais rápido
     return post(config.CHAT_API_URL, json=corpo, timeout=30,
                 headers={"Authorization": f"Bearer {chave}"})
 
 
-def perguntar(mensagens: list[dict], chave: str, post=None) -> str:
-    """Manda a conversa para a API e devolve o texto da resposta.
-    Se o modelo principal não existir mais, tenta o reserva.
-    (post pode ser trocado por uma função falsa nos testes.)"""
-    post = post or requests.post
+def _modelo_fora_do_ar(resposta) -> bool:
+    texto = resposta.text.lower()
+    return resposta.status_code in (400, 404) and "model" in texto and any(
+        trecho in texto for trecho in ("not exist", "not found", "decommissioned", "does not"))
+
+
+def _chamar(mensagens: list[dict], chave: str, post, ferramentas=None) -> dict:
+    """Uma chamada à API. Devolve a mensagem do agente ({content, tool_calls?}).
+    Se o modelo principal não existir mais, tenta o reserva."""
     try:
-        resposta = _pedir(mensagens, chave, config.CHAT_MODELO, post)
-        if resposta.status_code in (400, 404) and "model" in resposta.text.lower():
-            resposta = _pedir(mensagens, chave, config.CHAT_MODELO_RESERVA, post)
+        resposta = _pedir(mensagens, chave, config.CHAT_MODELO, post, ferramentas)
+        if _modelo_fora_do_ar(resposta):
+            resposta = _pedir(mensagens, chave, config.CHAT_MODELO_RESERVA, post, ferramentas)
+        if resposta.status_code == 400 and ferramentas and "tool" in resposta.text.lower():
+            # O modelo errou o formato da ferramenta (acontece às vezes): tenta mais uma vez.
+            resposta = _pedir(mensagens, chave, config.CHAT_MODELO, post, ferramentas)
+            if resposta.status_code == 400:  # errou de novo: responde sem ferramentas
+                resposta = _pedir(mensagens, chave, config.CHAT_MODELO, post)
     except requests.RequestException as erro:
         raise ErroDoChat("Não consegui falar com o agente agora (sem conexão). "
                          "Tente de novo em instantes.") from erro
@@ -169,7 +200,52 @@ def perguntar(mensagens: list[dict], chave: str, post=None) -> str:
     if resposta.status_code != 200:
         raise ErroDoChat(f"O agente respondeu com erro ({resposta.status_code}). Tente de novo.")
     try:
-        texto = resposta.json()["choices"][0]["message"]["content"]
-    except (ValueError, KeyError, IndexError, TypeError) as erro:
+        mensagem = resposta.json()["choices"][0]["message"]
+        assert isinstance(mensagem, dict)
+    except (ValueError, KeyError, IndexError, TypeError, AssertionError) as erro:
         raise ErroDoChat("O agente mandou uma resposta que não entendi. Tente de novo.") from erro
-    return (texto or "").strip() or "(o agente não respondeu nada; tente perguntar de outro jeito)"
+    return mensagem
+
+
+def _texto(mensagem: dict) -> str:
+    return ((mensagem.get("content") or "").strip()
+            or "(o agente não respondeu nada; tente perguntar de outro jeito)")
+
+
+def perguntar(mensagens: list[dict], chave: str, post=None) -> str:
+    """Manda a conversa para a API (sem ferramentas) e devolve o texto da resposta.
+    (post pode ser trocado por uma função falsa nos testes.)"""
+    return _texto(_chamar(mensagens, chave, post or requests.post))
+
+
+def conversar(historico: list[dict], chave: str, time: list[dict] | None = None,
+              post=None) -> dict:
+    """Responde a última pergunta deixando o agente usar as ferramentas do site.
+
+    Loop do "tool calling": enquanto o agente pedir ferramentas (até
+    CHAT_MAX_FERRAMENTAS rodadas), o site roda cada uma e devolve o resultado;
+    quando ele responde em texto, acabou.
+    Devolve {texto, ferramentas: [nomes usados], time: time proposto ou None}.
+    """
+    post = post or requests.post
+    time = time or []
+    mensagens = montar_mensagens(historico)
+    usadas, proposta = [], None
+    for _ in range(config.CHAT_MAX_FERRAMENTAS):
+        mensagem = _chamar(mensagens, chave, post, DEFINICOES)
+        chamadas = mensagem.get("tool_calls") or []
+        if not chamadas:
+            break
+        mensagens.append({"role": "assistant", "content": mensagem.get("content") or "",
+                          "tool_calls": chamadas})
+        for chamada in chamadas:
+            funcao = chamada.get("function", {})
+            resultado, time_proposto = executar(funcao.get("name", ""), funcao.get("arguments"), time)
+            proposta = time_proposto or proposta
+            usadas.append(NOMES_BONITOS.get(funcao.get("name"), funcao.get("name", "?")))
+            mensagens.append({"role": "tool", "tool_call_id": chamada.get("id", ""),
+                              "content": resultado})
+    else:  # muitas rodadas: pede a resposta final sem ferramentas
+        mensagem = _chamar(mensagens, chave, post)
+    return {"texto": _texto(mensagem), "ferramentas": list(dict.fromkeys(usadas)),
+            "time": proposta}

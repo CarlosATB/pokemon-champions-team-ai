@@ -16,12 +16,12 @@ import streamlit as st
 
 from src import config, dados
 from src.importar_exportar import NATUREZAS, exportar, importar
-from src.leitor import completar
+from src.montador import card_recomendado
 from src.opcoes import (
-    montagem_recomendada, opcoes_de_golpes, opcoes_de_habilidades, opcoes_de_itens,
+    opcoes_de_golpes, opcoes_de_habilidades, opcoes_de_itens,
     pedra_da_mega, pode_escolher, pokemon_aleatorio,
 )
-from src.recomendacao import NOMES_EVS, sugerir_para_pokemon
+from src.recomendacao import NOMES_EVS
 from src.times_exemplo import TIMES_EXEMPLO
 from src.visual import CATEGORIAS, css_fotos_na_lista, etiqueta_tipo, etiquetas, icone
 
@@ -53,24 +53,39 @@ def preencher_card(vaga: int, card: dict) -> None:
         estado[f"ev_{vaga}_{status}_{pid}"] = card.get("evs", {}).get(status, 0)
 
 
-def card_recomendado(pid: str, itens_ocupados: dict | None = None) -> dict:
-    """O Pokémon montado com o que a maioria dos jogadores usa (Sistema de Recomendação)."""
-    nome = dados.carregar_pokemon()[pid]["nome"]
-    membro = completar({"especie": nome, "item": "", "habilidade": "", "natureza": "",
-                        "golpes": []})
-    sugestao = sugerir_para_pokemon(membro, itens_ocupados)
-    if not sugestao["tem_dados"]:
-        return {"pokemon": pid}
-    return {"pokemon": pid, **montagem_recomendada(pid, sugestao)}
-
-
-def _importar_texto(texto: str) -> None:
-    cards, avisos = importar(texto)
+def colocar_cards(cards: list[dict]) -> None:
+    """Troca o time inteiro pelos cards dados (usado pelo Importar e pelo chat)."""
     for vaga in VAGAS:
         if vaga < len(cards):
             preencher_card(vaga, cards[vaga])
         else:
             st.session_state[f"especie_{vaga}"] = None
+
+
+def cards_salvos() -> list[dict]:
+    """Os cards como estão guardados em st.session_state, sem desenhar a tela.
+    O chat usa isto para saber o time em qualquer aba."""
+    estado = st.session_state
+    cards = []
+    for vaga in VAGAS:
+        pid = estado.get(f"especie_{vaga}")
+        if not pid or not pode_escolher(pid):
+            continue
+        cards.append({
+            "vaga": vaga, "pokemon": pid,
+            "item": estado.get(f"item_{vaga}_{pid}"),
+            "habilidade": (estado.get(f"habilidade_{vaga}_{pid}")  # sem escolha: a 1ª da lista
+                           or next(iter(opcoes_de_habilidades(pid)), None)),
+            "golpes": [g for n in range(4) if (g := estado.get(f"golpe_{vaga}_{n}_{pid}"))],
+            "natureza": estado.get(f"natureza_{vaga}_{pid}"),
+            "evs": {s: estado.get(f"ev_{vaga}_{s}_{pid}", 0) for s in NOMES_EVS},
+        })
+    return cards
+
+
+def _importar_texto(texto: str) -> None:
+    cards, avisos = importar(texto)
+    colocar_cards(cards)
     st.session_state["avisos_importar"] = avisos
     if not cards:
         st.session_state["avisos_importar"] = avisos + [
