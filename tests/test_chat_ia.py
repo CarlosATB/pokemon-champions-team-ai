@@ -137,3 +137,108 @@ def test_chat_responde_com_a_api_falsa(monkeypatch):
     historico = tela.session_state["chat_historico"]
     assert [m["role"] for m in historico] == ["user", "assistant"]
     assert historico[1]["content"] == "Resposta do agente"
+
+
+# ---------------------------------------------------------------------------
+# 2ª parte: ferramentas (tool calling)
+# ---------------------------------------------------------------------------
+
+def _pede_ferramenta(nome: str, argumentos: str) -> RespostaFalsa:
+    return RespostaFalsa(200, {"choices": [{"message": {"content": None, "tool_calls": [
+        {"id": "call_1", "type": "function", "function": {"name": nome, "arguments": argumentos}}]}}]})
+
+
+def test_ferramentas_vao_na_chamada_e_o_resultado_volta_ao_agente(monkeypatch):
+    from src import chat_ia
+    corpos = []
+    respostas = [_pede_ferramenta("ver_meu_time", "{}"), _resposta("Seu time é fraco a Fogo.")]
+
+    def post(url, json, timeout, headers):
+        corpos.append(json)
+        return respostas[len(corpos) - 1]
+
+    monkeypatch.setattr(chat_ia, "executar", lambda nome, args, time: (f"resultado de {nome}", None))
+    resposta = chat_ia.conversar([{"role": "user", "content": "e o meu time?"}], "k", [], post=post)
+    assert resposta["texto"] == "Seu time é fraco a Fogo."
+    assert resposta["ferramentas"] == ["análise do seu time"] and resposta["time"] is None
+    assert {f["function"]["name"] for f in corpos[0]["tools"]} >= {"ver_meu_time", "montar_time"}
+    segunda = corpos[1]["messages"]
+    assert segunda[-2]["tool_calls"][0]["id"] == "call_1"
+    assert segunda[-1] == {"role": "tool", "tool_call_id": "call_1", "content": "resultado de ver_meu_time"}
+
+
+def test_agente_preso_em_ferramentas_termina_sem_elas(monkeypatch):
+    from src import chat_ia
+    corpos = []
+
+    def post(url, json, timeout, headers):
+        corpos.append(json)
+        return _pede_ferramenta("ver_meu_time", "{}") if "tools" in json else _resposta("fim")
+
+    monkeypatch.setattr(chat_ia, "executar", lambda nome, args, time: ("ok", None))
+    assert chat_ia.conversar([], "k", post=post)["texto"] == "fim"
+    assert len(corpos) == config.CHAT_MAX_FERRAMENTAS + 1 and "tools" not in corpos[-1]
+
+
+def test_prompt_manda_usar_as_ferramentas_e_nao_inventar_time():
+    sistema = montar_mensagens([])[0]["content"]
+    assert "montar_time" in sistema and "NUNCA escreva um time inventado" in sistema
+
+
+@precisa_dados
+def test_montar_time_pelo_agente_devolve_o_time_para_o_botao():
+    from src.ferramentas_chat import executar
+    texto, proposta = executar("montar_time", '{"pokemon": ["Umbreon"]}', [])
+    assert "Umbreon" in texto and "Como foi montado" in texto
+    assert proposta["nomes"][0] == "Umbreon" and len(proposta["cards"]) == config.TEAM_SIZE
+    assert "Umbreon @" in proposta["texto"]  # texto do Showdown para exportar
+    texto, proposta = executar("montar_time", '{"pokemon": ["Charizard-Mega-Y", "Salamence-Mega"]}', [])
+    assert proposta is None and "Mega" in texto
+
+
+@precisa_dados
+def test_ver_meu_time_e_trocas_usam_o_time_dos_cards():
+    from apoio import time_exemplo
+    from src.ferramentas_chat import executar
+    time = time_exemplo("Meta")
+    texto, _ = executar("ver_meu_time", "", time)
+    assert time[0]["especie"] in texto and "Funções de duplas" in texto
+    assert "precisam de 6" in executar("sugerir_trocas", "{}", time[:3])[0]
+    assert "Melhores substitutos" in executar("sugerir_trocas", "{}", time)[0]
+    assert "Intimidate" in executar("build_do_pokemon", '{"pokemon": "Incineroar"}', [])[0]
+    assert "não foi reconhecido" in executar("build_do_pokemon", '{"pokemon": "Agumon"}', [])[0]
+    assert "deu erro" in executar("ver_meu_time", "{}", [{"quebrado": True}])[0]  # não derruba o chat
+
+
+@precisa_dados
+def test_botao_colocar_no_time_preenche_os_cards(monkeypatch):
+    from src import chat_ia
+    from src.ferramentas_chat import executar as executar_de_verdade
+    respostas = iter([_pede_ferramenta("montar_time", '{"pokemon": ["Umbreon"]}'),
+                      _resposta("Aqui está um time com Umbreon.")])
+    monkeypatch.setenv(config.CHAT_NOME_DA_CHAVE, "chave-de-teste")
+    monkeypatch.setattr("requests.post", lambda *a, **k: next(respostas))
+    monkeypatch.setattr(chat_ia, "executar", executar_de_verdade)
+    tela = AppTest.from_function(_so_o_chat, default_timeout=60).run()
+    tela.chat_input(key="chat_pergunta").set_value("quero um time com Umbreon").run()
+    assert not tela.exception, [e.value for e in tela.exception]
+    resposta = tela.session_state["chat_historico"][-1]
+    assert resposta["time"]["nomes"][0] == "Umbreon"
+    tela.button(key="chat_colocar_1").click().run()
+    assert not tela.exception, [e.value for e in tela.exception]
+    assert tela.session_state["especie_0"] == "umbreon"
+    assert all(tela.session_state[f"especie_{v}"] for v in range(config.TEAM_SIZE))
+
+
+def test_erro_de_ferramenta_tenta_de_novo_e_depois_responde_sem_elas():
+    corpos = []
+
+    def post(url, json, timeout, headers):
+        corpos.append(json)
+        if "tools" in json:
+            return RespostaFalsa(400, texto='{"error": {"code": "tool_use_failed"}}')
+        return _resposta("resposta sem ferramentas")
+
+    from src.chat_ia import conversar
+    assert conversar([], "k", post=post)["texto"] == "resposta sem ferramentas"
+    assert ["tools" in c for c in corpos] == [True, True, False]

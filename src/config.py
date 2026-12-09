@@ -99,7 +99,8 @@ CHAT_TEMPERATURA = 0.2      # baixa = respostas mais "certinhas", menos criativa
 # Nome da chave nos Secrets do Streamlit (ou variável de ambiente). NUNCA colocar a chave no código.
 CHAT_NOME_DA_CHAVE = "GROQ_API_KEY"
 CHAT_MAX_MENSAGENS = 10     # quantas mensagens anteriores o agente "lembra"
-CHAT_MAX_TOKENS = 800       # tamanho máximo da resposta
+CHAT_MAX_TOKENS = 1500      # tamanho máximo da resposta (o modelo também "pensa" dentro disso)
+CHAT_MAX_FERRAMENTAS = 4    # quantas rodadas de ferramentas o agente pode usar por pergunta
 
 # ---------------------------------------------------------------------------
 # Pastas do projeto
