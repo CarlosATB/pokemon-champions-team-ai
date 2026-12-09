@@ -98,9 +98,13 @@ CHAT_MODELO_RESERVA = "openai/gpt-oss-20b"   # usado se o primeiro sair do ar
 CHAT_TEMPERATURA = 0.2      # baixa = respostas mais "certinhas", menos criativas
 # Nome da chave nos Secrets do Streamlit (ou variável de ambiente). NUNCA colocar a chave no código.
 CHAT_NOME_DA_CHAVE = "GROQ_API_KEY"
-CHAT_MAX_MENSAGENS = 10     # quantas mensagens anteriores o agente "lembra"
-CHAT_MAX_TOKENS = 1500      # tamanho máximo da resposta (o modelo também "pensa" dentro disso)
-CHAT_MAX_FERRAMENTAS = 4    # quantas rodadas de ferramentas o agente pode usar por pergunta
+# Economia de tokens: o plano grátis da Groq tem 8 mil tokens por MINUTO e 200 mil por DIA
+# (console.groq.com/docs/rate-limits). Conta tudo: prompt, histórico, ferramentas e resposta.
+CHAT_MAX_MENSAGENS = 6      # quantas mensagens anteriores o agente "lembra"
+CHAT_MAX_CARACTERES_ANTIGOS = 400  # respostas antigas do agente vão cortadas neste tamanho
+CHAT_MAX_TOKENS = 700       # tamanho máximo da resposta (o modelo também "pensa" dentro disso)
+CHAT_ESPERA_MAXIMA = 12    # limite por minuto com espera até isso (s): o chat espera sozinho
+CHAT_MAX_FERRAMENTAS = 3    # quantas rodadas de ferramentas o agente pode usar por pergunta
 
 # ---------------------------------------------------------------------------
 # Pastas do projeto

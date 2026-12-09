@@ -151,11 +151,10 @@ def _proximo_parceiro(time: list[dict], evitar: set[str]) -> tuple[str, str]:
     """O parceiro que mais aparece com o time (co-ocorrência) e o porquê."""
     for parceiro in sugerir_parceiros(time, quantos=15):
         if parceiro["id"] not in evitar and pode_escolher(parceiro["id"]):
-            return parceiro["id"], (f"aparece em {parceiro['confianca']:.0f}% dos times com "
-                                    f"quem já estava (lift {parceiro['lift']:.2f})")
+            return parceiro["id"], f"{parceiro['confianca']:.0f}% junto"
     for pid in candidatos(time):  # sem parceiro conhecido: o mais usado do meta que cabe
         if pid not in evitar and pode_escolher(pid):
-            return pid, "é um dos mais usados do meta"
+            return pid, "muito usado no meta"
     raise PedidoInvalido("Não achei Pokémon suficientes para completar o time.")
 
 
@@ -201,11 +200,14 @@ def montar_time_a_pedido(nomes: list[str], evitar: list[str] | None = None,
         primeiro = next(p for p in candidatos([]) if p not in evitar_ids and pode_escolher(p))
         time = [membro_candidato(primeiro)]
         passos.append(f"Comecei pelo mais usado do meta: {pokemon[primeiro]['nome']}.")
+    adicionados = []
     while len(time) < config.TEAM_SIZE:
         pid, porque = _proximo_parceiro(time, evitar_ids)
         time.append(membro_candidato(pid))
-        passos.append(f"Recomendação (co-ocorrência): {pokemon[pid]['nome']} {porque}.")
+        adicionados.append(f"{pokemon[pid]['nome']} ({porque})")
 
+    if adicionados:
+        passos.append("Recomendação (co-ocorrência) completou com: " + ", ".join(adicionados) + ".")
     modelo = modelo or carregar_modelo()
     if modelo is not None:
         passos += _refinar_com_a_ia(time, set(fixos), evitar_ids, modelo)

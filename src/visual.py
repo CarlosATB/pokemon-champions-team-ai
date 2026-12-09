@@ -381,6 +381,9 @@ img.foto { vertical-align: middle; }
 .st-key-chat_flutuante [data-testid="stPopoverButton"]:hover { transform: scale(1.07); }
 .st-key-chat_flutuante [data-testid="stPopoverButton"] p { font-size: 28px; line-height: 1; }
 .st-key-chat_flutuante [data-testid="stPopoverButton"] div[aria-hidden="true"] { display: none; }
-[data-testid="stPopoverBody"]:has(.st-key-chat_conversa) { width: min(400px, calc(100vw - 32px)); }
+/* Caixa do chat: 560px de largura (era 400px), sem passar da tela no celular */
+[data-testid="stPopoverBody"]:has(.st-key-chat_conversa) {
+    width: min(560px, calc(100vw - 32px)) !important; max-width: calc(100vw - 32px) !important;
+}
 </style>
 """
