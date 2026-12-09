@@ -26,50 +26,36 @@ from src.importar_exportar import exportar
 from src.leitor import completar
 from src.montador import PedidoInvalido, achar_pokemon, montar_time_a_pedido, nome_no_card
 
-# Definições no formato da API (compatível com a da OpenAI).
+# Definições no formato da API (compatível com a da OpenAI). Descrições curtas: elas vão
+# em toda chamada e gastam tokens do limite grátis da Groq.
 DEFINICOES = [
     {"type": "function", "function": {
         "name": "ver_meu_time",
-        "description": "Mostra o time que o usuário montou agora nos cards do site e a análise "
-                       "feita pelo site: fraquezas, cobertura, funções de duplas, ameaças do meta, "
-                       "nota da IA treinada com batalhas reais e parceiros sugeridos. Use em toda "
-                       "pergunta sobre 'meu time'.",
+        "description": "Time dos cards + análise do site (fraquezas, funções, ameaças, nota da IA).",
         "parameters": {"type": "object", "properties": {}},
     }},
     {"type": "function", "function": {
         "name": "montar_time",
-        "description": "Monta um time completo de 6 com os algoritmos do site (recomendação por "
-                       "co-ocorrência + IA treinada com batalhas reais + builds mais usadas). Use "
-                       "sempre que o usuário pedir um time novo (ex.: 'quero um time com Umbreon') "
-                       "ou pedir para completar o time dele. Nunca monte um time sozinho.",
+        "description": "Monta um time de 6 com os algoritmos do site (recomendação + IA treinada).",
         "parameters": {"type": "object", "properties": {
             "pokemon": {"type": "array", "items": {"type": "string"},
-                        "description": "Pokémon que o time precisa ter, em inglês como no "
-                                       "Showdown (ex.: 'Umbreon', 'Charizard-Mega-Y'). Pode ser vazio."},
-            "evitar": {"type": "array", "items": {"type": "string"},
-                       "description": "Pokémon que o usuário não quer no time."},
-            "completar_meu_time": {"type": "boolean",
-                                   "description": "true para manter os Pokémon que já estão nos "
-                                                  "cards e só completar o time."},
+                        "description": "Obrigatórios, nomes do Showdown (ex.: Charizard-Mega-Y)"},
+            "evitar": {"type": "array", "items": {"type": "string"}},
+            "completar_meu_time": {"type": "boolean", "description": "manter os Pokémon dos cards"},
         }},
     }},
     {"type": "function", "function": {
         "name": "sugerir_trocas",
-        "description": "A IA do site testa trocar Pokémon do time dos cards por outros do meta e "
-                       "diz quais trocas mais aumentam a chance de vencer. Precisa do time completo.",
+        "description": "A IA testa trocas no time dos cards e diz as que mais ajudam.",
         "parameters": {"type": "object", "properties": {
-            "sai": {"type": "string",
-                    "description": "Pokémon do time que o usuário quer trocar (opcional; sem ele "
-                                   "a IA escolhe quem sai)."},
+            "sai": {"type": "string", "description": "quem sai (opcional)"},
         }},
     }},
     {"type": "function", "function": {
         "name": "build_do_pokemon",
-        "description": "Item, habilidade, golpes, natureza e EVs que os jogadores mais usam com "
-                       "um Pokémon (estatísticas do Smogon da regulamentação atual).",
-        "parameters": {"type": "object", "properties": {
-            "pokemon": {"type": "string", "description": "Nome do Pokémon, ex.: 'Incineroar'."},
-        }, "required": ["pokemon"]},
+        "description": "Item, habilidade, golpes e EVs mais usados com um Pokémon.",
+        "parameters": {"type": "object", "properties": {"pokemon": {"type": "string"}},
+                       "required": ["pokemon"]},
     }},
 ]
 
@@ -81,19 +67,19 @@ NOMES_BONITOS = {"ver_meu_time": "análise do seu time", "montar_time": "montado
 # Texto do time (o que o modelo lê)
 # ---------------------------------------------------------------------------
 
-def _membro_em_texto(membro: dict) -> str:
-    linha = membro["especie"] + (f" @ {membro['item']}" if membro.get("item") else "")
-    detalhes = []
+def _membro_em_texto(membro: dict, detalhes: bool = False) -> str:
+    """'- Umbreon @ Leftovers [Inner Focus]: Foul Play, Snarl, ...' (natureza/EVs só se pedir)."""
+    linha = f"- {membro['especie']}" + (f" @ {membro['item']}" if membro.get("item") else "")
     if membro.get("habilidade"):
-        detalhes.append(f"habilidade {membro['habilidade']}")
-    if membro.get("natureza"):
-        detalhes.append(f"natureza {membro['natureza']}")
-    evs = {s: v for s, v in (membro.get("evs") or {}).items() if v}
-    if evs:
-        detalhes.append("EVs " + ", ".join(f"{v} {s}" for s, v in evs.items()))
+        linha += f" [{membro['habilidade']}]"
+    if detalhes:
+        evs = {s: v for s, v in (membro.get("evs") or {}).items() if v}
+        extra = " ".join(filter(None, [membro.get("natureza"),
+                                       "/".join(f"{v} {s}" for s, v in evs.items())]))
+        if extra:
+            linha += f" ({extra})"
     golpes = membro.get("golpes") or []
-    detalhes.append("golpes: " + (", ".join(golpes) if golpes else "nenhum escolhido"))
-    return f"- {linha} ({'; '.join(detalhes)})"
+    return linha + ": " + (", ".join(golpes) if golpes else "sem golpes")
 
 
 def contexto_do_time(time: list[dict]) -> str:
@@ -102,7 +88,7 @@ def contexto_do_time(time: list[dict]) -> str:
         return "O usuário ainda não montou nenhum Pokémon nos cards."
 
     linhas = [f"Time nos cards agora ({len(time)} de {config.TEAM_SIZE}):"]
-    linhas += [_membro_em_texto(m) for m in time]
+    linhas += [_membro_em_texto(m, detalhes=True) for m in time]
 
     # Cada parte é opcional: se uma análise falhar, o chat continua funcionando.
     try:
@@ -117,12 +103,12 @@ def contexto_do_time(time: list[dict]) -> str:
             linhas.append("Tipos que o time não acerta com dano dobrado: " + ", ".join(sem_2x))
         if analise["sem_ataques"]:
             linhas.append("Sem golpes de ataque escolhidos: " + ", ".join(analise["sem_ataques"]))
-        linhas.append("Funções de duplas -> " + "; ".join(
+        linhas.append("Funções: " + "; ".join(
             f"{nome}: {', '.join(quem) if quem else 'ninguém'}"
             for nome, quem in analise["funcoes"].items()))
         if analise["ameacas"]:
             linhas.append("Ameaças do meta: " + "; ".join(
-                f"{a['nome']} (acerta forte {', '.join(a['acerta'])})" for a in analise["ameacas"]))
+                f"{a['nome']} (acerta forte {', '.join(a['acerta'])})" for a in analise["ameacas"][:3]))
     except Exception:
         pass
 
@@ -141,8 +127,7 @@ def contexto_do_time(time: list[dict]) -> str:
             parceiros = sugerir_parceiros(time)
             if parceiros:
                 linhas.append("Parceiros sugeridos pela recomendação (co-ocorrência no meta): "
-                              + "; ".join(f"{p['nome']} ({p['confianca']}% dos times com o seu)"
-                                          for p in parceiros))
+                              + ", ".join(f"{p['nome']} ({p['confianca']:.0f}%)" for p in parceiros[:4]))
     except Exception:
         pass
     return "\n".join(linhas)
@@ -160,18 +145,15 @@ def _montar_time(args: dict, time: list[dict]) -> tuple[str, dict | None]:
         resultado = montar_time_a_pedido(pedidos, args.get("evitar") or [])
     except PedidoInvalido as erro:
         return f"Não deu para montar: {erro}", None
-    linhas = ["Time montado pelos algoritmos do site:"]
-    linhas += [_membro_em_texto(m) for m in resultado["time"]]
+    linhas = ["Time montado pelo site:"] + [_membro_em_texto(m) for m in resultado["time"]]
     if resultado["nota"] is not None:
-        linhas.append(f"Nota da IA: {resultado['nota']}/10; chance de vencer um time médio: "
-                      f"{resultado['chance']}%. Por categoria: " + ", ".join(
+        linhas.append(f"Nota da IA {resultado['nota']}/10, chance {resultado['chance']}% contra "
+                      "um time médio. " + ", ".join(
                           f"{c['nome']} {c['nota']}" for c in resultado["categorias"]))
-    linhas.append("Como foi montado: " + " ".join(resultado["passos"]))
+    linhas.append("Como: " + " ".join(resultado["passos"]))
     if resultado["nao_reconhecidos"]:
-        linhas.append("Não reconhecidos ou não permitidos na regulamentação (ficaram de fora): "
+        linhas.append("Ficaram de fora (não reconhecidos/permitidos): "
                       + ", ".join(resultado["nao_reconhecidos"]))
-    linhas.append("O usuário vê este time no chat com um botão 'Colocar no time' que preenche "
-                  "os cards. Não troque nenhum Pokémon nem a build ao explicar.")
     proposta = {"cards": resultado["cards"], "nota": resultado["nota"],
                 "chance": resultado["chance"],
                 "nomes": [nome_no_card(c["pokemon"]) for c in resultado["cards"]],
@@ -197,8 +179,8 @@ def _sugerir_trocas(args: dict, time: list[dict]) -> str:
     linhas = [f"Sai: {resultado['sai']}. {resultado['motivo']}",
               f"Agora: nota {resultado['atual']['nota']}/10, chance {resultado['atual']['chance']}%.",
               "Melhores substitutos segundo a IA:"]
-    linhas += [f"- {t['nome']}: {t['porque']}" for t in resultado["substitutos"]]
-    linhas.append("O usuário pode aplicar a troca em 'O que a IA achou' -> 'Melhorar o time'.")
+    linhas += [f"- {t['nome']}: {t['porque']}" for t in resultado["substitutos"][:3]]
+    linhas.append("Aplicar a troca: 'O que a IA achou' -> 'Melhorar o time'.")
     return "\n".join(linhas)
 
 

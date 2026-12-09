@@ -245,6 +245,7 @@ Legenda: `[ ]` a fazer · `[~]` em andamento · `[x]` feito e funcionando
   - O time montado aparece no chat com a nota da IA e o botão **Colocar no time**, que preenche os 6 cards; embaixo da resposta aparece quais ferramentas foram usadas
   - Se o modelo errar o formato da ferramenta, tenta de novo e depois responde sem ferramentas
 - [x] Caixa do chat mais larga (pedido do Carlos em 09/12): 560px no computador (era 400px); no celular continua ocupando a largura da tela
+- [x] Economia de tokens (pedido do Carlos em 09/12: o limite da Groq estourou com 9 perguntas). O plano grátis aceita 8 mil tokens/minuto e 200 mil/dia; cada pergunta com ferramenta gastava ~6–7 mil (2 chamadas). Agora ~3 mil: prompt curto, tabela de tipos só quando a pergunta fala de tipos, fatos só das 2 últimas perguntas, 6 mensagens de histórico (antigas cortadas), ferramentas enxutas, resposta até 700 tokens. Limite por minuto com espera curta: o chat espera e tenta de novo; senão diz quanto esperar ou que acabou o limite do dia
 - [x] Testes — `tests/test_montador.py` e novos em `tests/test_chat_ia.py` (API falsa, inclusive o botão); 143 passando
 - [x] Chave da API fora do repositório: `GROQ_API_KEY` nos Secrets do Streamlit ou variável de ambiente; sem chave, o chat explica como configurar. Erros (chave errada, limite grátis, sem conexão) viram mensagens amigáveis
 - [x] Testes — `tests/test_chat_ia.py` (9, com API falsa); 121 passando
@@ -291,3 +292,4 @@ Legenda: `[ ]` a fazer · `[~]` em andamento · `[x]` feito e funcionando
 | 27/11/2026 | Chat mais preciso (branch `chat-precisao`): o código manda ao agente a tabela de tipos e os fatos calculados dos Pokémon citados, e o agente usa o modelo maior com temperatura baixa. 126 testes passando. |
 | 08/12/2026 | Fase 5.6, 2ª parte (branch `chat-parte-2`): chat ligado ao time por tool calling. O agente vê o time dos cards, monta times a pedido com o montador do site (recomendação + IA treinada + builds mais usadas) e mostra o botão "Colocar no time"; também sugere trocas e builds. 143 testes passando. |
 | 09/12/2026 | Caixa do chat com o agente de IA mais larga (560px; era 400px), a pedido do Carlos (branch `chat-mais-largo`). 143 testes passando. |
+| 09/12/2026 | Chat gasta menos da metade dos tokens por pergunta (o limite grátis da Groq estourava após 9 perguntas) e explica o erro de limite dizendo quanto esperar; espera curta é automática. 149 testes passando. |

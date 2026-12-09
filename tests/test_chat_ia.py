@@ -38,7 +38,7 @@ def test_mensagens_tem_o_papel_do_agente_e_limitam_o_historico():
     historico = [{"role": "user", "content": str(n)} for n in range(30)]
     mensagens = montar_mensagens(historico)
     assert mensagens[0]["role"] == "system" and "português" in mensagens[0]["content"]
-    assert "Terastalização" in mensagens[0]["content"]  # conhece as regras do formato
+    assert "sem Tera" in mensagens[0]["content"]  # conhece as regras do formato
     assert len(mensagens) == 1 + config.CHAT_MAX_MENSAGENS
     assert mensagens[-1]["content"] == "29"
 
@@ -69,7 +69,7 @@ def test_modelo_fora_do_ar_usa_o_reserva():
     assert modelos == [config.CHAT_MODELO, config.CHAT_MODELO_RESERVA]
 
 
-@pytest.mark.parametrize("status, trecho", [(401, "chave"), (429, "limite"), (500, "500")])
+@pytest.mark.parametrize("status, trecho", [(401, "chave"), (429, "por minuto"), (500, "500")])
 def test_erros_viram_mensagens_amigaveis(status, trecho):
     with pytest.raises(ErroDoChat, match=trecho):
         perguntar([], "k", post=lambda *a, **k: RespostaFalsa(status, texto="erro"))
@@ -79,7 +79,10 @@ def test_tabela_de_tipos_no_prompt_tem_as_imunidades():
     tabela = tabela_de_tipos_em_texto()
     assert "- Dragão: 2x em Dragão; 0,5x em Aço; 0x/imune em Fada" in tabela
     assert "- Terrestre:" in tabela and "0x/imune em Voador" in tabela
-    assert tabela in montar_mensagens([])[0]["content"]
+    pergunta = [{"role": "user", "content": "Fada é fraca a quê?"}]
+    assert tabela in montar_mensagens(pergunta)[0]["content"]
+    # sem falar de tipos, a tabela fica de fora (economia de tokens)
+    assert tabela not in montar_mensagens([{"role": "user", "content": "oi"}])[0]["content"]
 
 
 def test_temperatura_baixa_e_modelo_maior():
@@ -189,7 +192,7 @@ def test_prompt_manda_usar_as_ferramentas_e_nao_inventar_time():
 def test_montar_time_pelo_agente_devolve_o_time_para_o_botao():
     from src.ferramentas_chat import executar
     texto, proposta = executar("montar_time", '{"pokemon": ["Umbreon"]}', [])
-    assert "Umbreon" in texto and "Como foi montado" in texto
+    assert "Umbreon" in texto and "co-ocorrência" in texto
     assert proposta["nomes"][0] == "Umbreon" and len(proposta["cards"]) == config.TEAM_SIZE
     assert "Umbreon @" in proposta["texto"]  # texto do Showdown para exportar
     texto, proposta = executar("montar_time", '{"pokemon": ["Charizard-Mega-Y", "Salamence-Mega"]}', [])
@@ -202,7 +205,7 @@ def test_ver_meu_time_e_trocas_usam_o_time_dos_cards():
     from src.ferramentas_chat import executar
     time = time_exemplo("Meta")
     texto, _ = executar("ver_meu_time", "", time)
-    assert time[0]["especie"] in texto and "Funções de duplas" in texto
+    assert time[0]["especie"] in texto and "Funções:" in texto
     assert "precisam de 6" in executar("sugerir_trocas", "{}", time[:3])[0]
     assert "Melhores substitutos" in executar("sugerir_trocas", "{}", time)[0]
     assert "Intimidate" in executar("build_do_pokemon", '{"pokemon": "Incineroar"}', [])[0]
@@ -242,3 +245,43 @@ def test_erro_de_ferramenta_tenta_de_novo_e_depois_responde_sem_elas():
     from src.chat_ia import conversar
     assert conversar([], "k", post=post)["texto"] == "resposta sem ferramentas"
     assert ["tools" in c for c in corpos] == [True, True, False]
+
+
+# ---------------------------------------------------------------------------
+# Economia de tokens e limite do plano grátis
+# ---------------------------------------------------------------------------
+
+def test_historico_antigo_vai_cortado():
+    historico = [{"role": "user", "content": "oi"}, {"role": "assistant", "content": "a" * 2000},
+                 {"role": "user", "content": "e agora?"}, {"role": "assistant", "content": "b" * 2000}]
+    mensagens = montar_mensagens(historico)
+    assert len(mensagens[2]["content"]) <= config.CHAT_MAX_CARACTERES_ANTIGOS + 1  # antiga: cortada
+    assert len(mensagens[4]["content"]) == 2000  # a última fica inteira
+
+
+@precisa_dados
+def test_prompt_e_ferramentas_cabem_no_limite_por_minuto():
+    import json
+    from src.ferramentas_chat import DEFINICOES
+    sistema = montar_mensagens([{"role": "user", "content": "quero um time com Umbreon"}])[0]["content"]
+    tokens = (len(sistema) + len(json.dumps(DEFINICOES, ensure_ascii=False))) // 4  # ~4 letras/token
+    assert tokens < 800  # eram ~2.000 antes da economia
+
+
+def test_limite_por_minuto_curto_espera_e_tenta_de_novo():
+    from src.chat_ia import _chamar
+    esperas, respostas = [], iter([
+        RespostaFalsa(429, texto="Rate limit reached on tokens per minute (TPM). Please try again in 2.5s."),
+        _resposta("ok")])
+    mensagem = _chamar([], "k", lambda *a, **k: next(respostas), dormir=esperas.append)
+    assert mensagem["content"] == "ok" and esperas == [3]
+
+
+@pytest.mark.parametrize("texto, trecho", [
+    ("on tokens per minute (TPM): Limit 8000. Please try again in 40.2s.", "Espere 41 s"),
+    ("on tokens per day (TPD): Limit 200000. Please try again in 7m12.3s.", "de hoje"),
+    ("erro", "Espere uns segundos"),
+])
+def test_limite_vira_mensagem_dizendo_quanto_esperar(texto, trecho):
+    with pytest.raises(ErroDoChat, match=trecho):
+        perguntar([], "k", post=lambda *a, **k: RespostaFalsa(429, texto=texto))

@@ -22,8 +22,10 @@ A interface (a bolinha no canto inferior direito) fica em src/tela_chat.py.
 Este arquivo não usa o Streamlit, para poder ser testado sem o site.
 """
 
+import math
 import os
 import re
+from time import sleep
 
 import requests
 
@@ -31,37 +33,23 @@ from src import config, dados
 from src.ferramentas_chat import DEFINICOES, NOMES_BONITOS, executar
 from src.tipos import TIPOS, TIPOS_PT, efetividade, multiplicador
 
-PAPEL_DO_AGENTE = f"""Você é o assistente do site "Pokémon Champions Team AI", um trabalho de \
-Inteligência Artificial (CEUB). Responda sempre em português do Brasil, de forma curta e clara \
-(no máximo uns 3 parágrafos ou uma lista curta).
+# Prompt curto de propósito: ele vai em TODA chamada, e o plano grátis da Groq tem limite
+# de tokens por minuto (8 mil) e por dia (200 mil). Ver "Economia de tokens" no README.
+PAPEL_DO_AGENTE = f"""Você é o assistente do site "Pokémon Champions Team AI" (trabalho de IA, \
+CEUB). Responda em português do Brasil, curto (até 3 parágrafos ou uma lista curta).
+Formato: Pokémon Champions, duplas (VGC), {config.REGULATION_NAME}, nível {config.LEVEL}, leva \
+{config.TEAM_SIZE} e escolhe {config.PICK_SIZE}, sem repetir espécie nem item, \
+{config.MAX_MEGA_PER_BATTLE} Mega por batalha, sem Tera, EVs até {config.EV_MAX} por status e \
+{config.EV_TOTAL} no total. Se não souber algo do Champions, diga que não tem certeza.
+Tipos, fraquezas, imunidades e status: use SÓ a tabela e os fatos abaixo (calculados pelo site), \
+nunca a memória. Pokémon citado que não está nos fatos não é da regulamentação: avise.
+Use as ferramentas (algoritmos do site) em vez da memória: "meu time" -> ver_meu_time; pedido \
+de time -> montar_time (NUNCA escreva um time inventado; para um estilo como chuva ou Trick Room, \
+passe 1 ou 2 Pokémon típicos); "quem eu troco" -> sugerir_trocas; build -> build_do_pokemon. \
+Ao apresentar um time montado, não troque nada, diga a nota da IA, explique em poucas frases e \
+avise que o botão "Colocar no time" preenche os cards. Se a ferramenta avisar um problema, explique."""
 
-Formato do jogo: Pokémon Champions, duplas (VGC), {config.REGULATION_NAME}. Nível {config.LEVEL}; \
-leva {config.TEAM_SIZE} e escolhe {config.PICK_SIZE}. Não pode repetir espécie nem item. \
-Só {config.MAX_MEGA_PER_BATTLE} Mega Evolução por batalha. Não existe Terastalização. \
-Pontos de status (EVs do Champions): até {config.EV_MAX} por status e {config.EV_TOTAL} no total.
-
-Se não souber algo do Champions, diga que não tem certeza em vez de inventar. \
-Não sugira Tera nem Pokémon/itens repetidos.
-
-REGRA IMPORTANTE: para tipos, fraquezas, resistências, imunidades e status base, use SOMENTE \
-a tabela de tipos e os fatos abaixo (calculados pelo código do site), nunca a sua memória. \
-Para um Pokémon de dois tipos, multiplique os dois valores da tabela (0 em qualquer um = imune). \
-Se um Pokémon citado não aparece nos fatos, ele não está nos dados da regulamentação atual \
-(ou o nome foi escrito diferente): avise isso em vez de inventar.
-
-FERRAMENTAS: você está ligado ao site e tem ferramentas que rodam os algoritmos do grupo \
-(Sistema de Recomendação por co-ocorrência do Smogon e uma IA treinada com batalhas reais do \
-Showdown). Use-as em vez da sua memória:
-- Pergunta sobre "meu time" (fraquezas, nota, o que melhorar): chame ver_meu_time.
-- Pedido de time ("quero um time com Umbreon", "monta um time de chuva", "completa meu time"): \
-chame montar_time. NUNCA escreva um time inventado por você. Para um estilo (chuva, sol, Trick \
-Room...), escolha 1 ou 2 Pokémon típicos do estilo e passe em "pokemon". Depois apresente o time \
-que a ferramenta devolveu (sem trocar nada), diga a nota da IA e explique em poucas frases por \
-que esses Pokémon combinam. Avise que o botão "Colocar no time" abaixo da resposta preenche os cards.
-- "Quem eu troco?": chame sugerir_trocas. "Qual a build do X?": chame build_do_pokemon.
-Se uma ferramenta avisar um problema (ex.: duas Megas), explique o problema ao usuário."""
-
-MAX_POKEMON_NOS_FATOS = 6  # quantos Pokémon citados entram nos fatos (para o prompt não crescer demais)
+MAX_POKEMON_NOS_FATOS = 4  # quantos Pokémon citados entram nos fatos (para o prompt não crescer demais)
 
 
 def _pt(tipos) -> str:
@@ -79,6 +67,17 @@ def tabela_de_tipos_em_texto() -> str:
                 partes.append(f"{rotulo} em {_pt(alvos)}")
         linhas.append(f"- {TIPOS_PT[golpe]}: " + "; ".join(partes))
     return "\n".join(linhas)
+
+
+PALAVRAS_DE_TIPO = {t.lower() for t in TIPOS} | {t.lower() for t in TIPOS_PT.values()} | {
+    "tipo", "tipos", "type", "fraco", "fraca", "fraqueza", "fraquezas", "resiste", "imune",
+    "super efetivo", "supereficaz", "efetivo"}
+
+
+def fala_de_tipos(texto: str) -> bool:
+    """A pergunta fala de tipos/fraquezas? Só então a tabela de tipos vai no prompt."""
+    texto = texto.lower()
+    return any(re.search(rf"(?<!\w){re.escape(p)}(?!\w)", texto) for p in PALAVRAS_DE_TIPO)
 
 
 def pokemon_citados(texto: str) -> list[str]:
@@ -121,17 +120,20 @@ def fatos_do_pokemon(pid: str) -> str:
             + (f". Habilidade muda: {'; '.join(notas_habilidade)}" if notas_habilidade else "") + ".")
 
 
+def _perguntas_recentes(historico: list[dict]) -> str:
+    """As 2 últimas perguntas do usuário: é delas que saem os fatos e a tabela."""
+    return " ".join([m["content"] for m in historico if m["role"] == "user"][-2:])
+
+
 def fatos_da_conversa(historico: list[dict]) -> str:
-    """Fatos calculados pelo código sobre os Pokémon citados nas últimas mensagens."""
-    texto = " ".join(m["content"] for m in historico[-config.CHAT_MAX_MENSAGENS:])
+    """Fatos calculados pelo código sobre os Pokémon citados nas últimas perguntas."""
     try:
-        citados = pokemon_citados(texto)
-        linhas = [fatos_do_pokemon(pid) for pid in citados]
-    except Exception:  # sem os dados, o chat continua só com a tabela
+        linhas = [fatos_do_pokemon(pid) for pid in pokemon_citados(_perguntas_recentes(historico))]
+    except Exception:  # sem os dados, o chat continua sem os fatos
         linhas = []
     if not linhas:
-        return "Fatos dos Pokémon citados: nenhum Pokémon dos dados do site foi citado."
-    return "Fatos dos Pokémon citados (calculados pelo código do site):\n" + "\n".join(linhas)
+        return ""
+    return "Fatos dos Pokémon citados (calculados pelo site):\n" + "\n".join(linhas)
 
 
 def chave_da_api(secrets=None) -> str | None:
@@ -146,12 +148,26 @@ def chave_da_api(secrets=None) -> str | None:
     return os.environ.get(nome, "").strip() or None
 
 
+def _encurtar(mensagem: dict, ultima: bool) -> dict:
+    """Respostas antigas do agente vão cortadas: o histórico pesa em toda chamada."""
+    texto = mensagem["content"]
+    if mensagem["role"] == "assistant" and not ultima and len(texto) > config.CHAT_MAX_CARACTERES_ANTIGOS:
+        texto = texto[:config.CHAT_MAX_CARACTERES_ANTIGOS] + "…"
+    return {"role": mensagem["role"], "content": texto}
+
+
 def montar_mensagens(historico: list[dict]) -> list[dict]:
-    """[prompt de sistema: papel do agente + tabela de tipos + fatos] + as últimas mensagens."""
+    """[prompt de sistema: papel do agente + (tabela de tipos) + (fatos)] + as últimas mensagens.
+    A tabela só vai quando a pergunta fala de tipos; os fatos, quando cita Pokémon."""
     recentes = historico[-config.CHAT_MAX_MENSAGENS:]
-    sistema = "\n\n".join([PAPEL_DO_AGENTE, tabela_de_tipos_em_texto(), fatos_da_conversa(recentes)])
-    return [{"role": "system", "content": sistema}] + [
-        {"role": m["role"], "content": m["content"]} for m in recentes]
+    partes = [PAPEL_DO_AGENTE]
+    if fala_de_tipos(_perguntas_recentes(recentes)):
+        partes.append(tabela_de_tipos_em_texto())
+    fatos = fatos_da_conversa(recentes)
+    if fatos:
+        partes.append(fatos)
+    return [{"role": "system", "content": "\n\n".join(partes)}] + [
+        _encurtar(m, n == len(recentes) - 1) for n, m in enumerate(recentes)]
 
 
 class ErroDoChat(Exception):
@@ -177,7 +193,7 @@ def _modelo_fora_do_ar(resposta) -> bool:
         trecho in texto for trecho in ("not exist", "not found", "decommissioned", "does not"))
 
 
-def _chamar(mensagens: list[dict], chave: str, post, ferramentas=None) -> dict:
+def _chamar(mensagens: list[dict], chave: str, post, ferramentas=None, dormir=sleep) -> dict:
     """Uma chamada à API. Devolve a mensagem do agente ({content, tool_calls?}).
     Se o modelo principal não existir mais, tenta o reserva."""
     try:
@@ -189,6 +205,11 @@ def _chamar(mensagens: list[dict], chave: str, post, ferramentas=None) -> dict:
             resposta = _pedir(mensagens, chave, config.CHAT_MODELO, post, ferramentas)
             if resposta.status_code == 400:  # errou de novo: responde sem ferramentas
                 resposta = _pedir(mensagens, chave, config.CHAT_MODELO, post)
+        espera = segundos_de_espera(resposta) if resposta.status_code == 429 else None
+        if espera is not None and not limite_do_dia(resposta) and espera <= config.CHAT_ESPERA_MAXIMA:
+            # Limite por minuto com espera curta: espera e tenta de novo, sem o usuário ver erro.
+            dormir(espera)
+            resposta = _pedir(mensagens, chave, config.CHAT_MODELO, post, ferramentas)
     except requests.RequestException as erro:
         raise ErroDoChat("Não consegui falar com o agente agora (sem conexão). "
                          "Tente de novo em instantes.") from erro
@@ -196,7 +217,7 @@ def _chamar(mensagens: list[dict], chave: str, post, ferramentas=None) -> dict:
     if resposta.status_code == 401:
         raise ErroDoChat("A chave da API foi recusada. Confira o GROQ_API_KEY nos Secrets.")
     if resposta.status_code == 429:
-        raise ErroDoChat("O limite gratuito da API foi atingido. Espere um pouco e tente de novo.")
+        raise ErroDoChat(mensagem_de_limite(resposta))
     if resposta.status_code != 200:
         raise ErroDoChat(f"O agente respondeu com erro ({resposta.status_code}). Tente de novo.")
     try:
@@ -205,6 +226,35 @@ def _chamar(mensagens: list[dict], chave: str, post, ferramentas=None) -> dict:
     except (ValueError, KeyError, IndexError, TypeError, AssertionError) as erro:
         raise ErroDoChat("O agente mandou uma resposta que não entendi. Tente de novo.") from erro
     return mensagem
+
+
+def segundos_de_espera(resposta) -> int | None:
+    """Quanto a Groq mandou esperar no erro 429 ('Please try again in 7m12.3s')."""
+    espera = re.search(r"try again in (?:(\d+)h)?(?:(\d+)m)?(?:([\d.]+)s)?", resposta.text or "")
+    if espera and any(espera.groups()):
+        h, m, seg = (float(g or 0) for g in espera.groups())
+        return math.ceil(h * 3600 + m * 60 + seg)
+    try:
+        return int(float(resposta.headers.get("retry-after")))
+    except (AttributeError, TypeError, ValueError):
+        return None
+
+
+def limite_do_dia(resposta) -> bool:
+    return any(t in (resposta.text or "") for t in ("per day", "(TPD)", "(RPD)"))
+
+
+def mensagem_de_limite(resposta) -> str:
+    """Erro 429 (limite do plano grátis) em português, dizendo quanto esperar.
+    A Groq manda algo como: 'Rate limit reached ... on tokens per minute (TPM): Limit 8000,
+    Used 7400, Requested 1200. Please try again in 4.5s.'"""
+    total = segundos_de_espera(resposta)
+    quanto = "" if total is None else (f"{total} s" if total < 60 else f"{math.ceil(total / 60)} min")
+    if limite_do_dia(resposta):
+        return ("O limite gratuito de hoje da API da Groq acabou"
+                + (f" (libera em {quanto})" if quanto else "") + ". Tente mais tarde.")
+    return ("Muitas perguntas seguidas: o plano grátis da Groq aceita poucos tokens por minuto. "
+            + (f"Espere {quanto} e tente de novo." if quanto else "Espere uns segundos e tente de novo."))
 
 
 def _texto(mensagem: dict) -> str:

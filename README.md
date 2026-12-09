@@ -121,7 +121,8 @@ pytest
    - `ver_meu_time` — o time dos cards + análise, nota da IA e parceiros sugeridos;
    - `montar_time` — `src/montador.py`: começa com os Pokémon pedidos, completa com a **recomendação por co-ocorrência**, a **IA treinada** testa trocas nos que não foram pedidos e cada um recebe a build mais usada (sem repetir item, no máximo 1 Mega);
    - `sugerir_trocas` (trocas da IA) e `build_do_pokemon` (build mais usada).
-4. **Chave** — fica nos **Secrets** do Streamlit Cloud (ou em `.streamlit/secrets.toml` no PC, que não vai para o GitHub). Sem chave, o chat mostra como configurar.
+4. **Economia de tokens** — o plano grátis da Groq aceita uns 8 mil tokens por minuto e 200 mil por dia, contando prompt, histórico, ferramentas e resposta, e cada pergunta com ferramenta faz 2 chamadas. Por isso: prompt curto, tabela de tipos só quando a pergunta fala de tipos, fatos só dos Pokémon das 2 últimas perguntas, só as 6 últimas mensagens (respostas antigas cortadas), descrições e resultados das ferramentas enxutos e resposta de até 700 tokens. Se o limite por minuto estourar com espera curta (até 12 s), o chat espera e tenta de novo sozinho; senão, diz quanto esperar (ou que o limite do dia acabou).
+5. **Chave** — fica nos **Secrets** do Streamlit Cloud (ou em `.streamlit/secrets.toml` no PC, que não vai para o GitHub). Sem chave, o chat mostra como configurar.
 
 Para ligar o chat:
 
