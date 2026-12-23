@@ -3,6 +3,7 @@
   "abomasite": "Abomasite",
   "absolite": "Absolite",
   "absolitez": "Absolite Z",
+  "adrenalineorb": "Adrenaline Orb",
   "aerodactylite": "Aerodactylite",
   "aggronite": "Aggronite",
   "airballoon": "Air Balloon",
@@ -10,6 +11,7 @@
   "altarianite": "Altarianite",
   "ampharosite": "Ampharosite",
   "aspearberry": "Aspear Berry",
+  "assaultvest": "Assault Vest",
   "audinite": "Audinite",
   "babiriberry": "Babiri Berry",
   "banettite": "Banettite",
@@ -34,7 +36,9 @@
   "chestoberry": "Chesto Berry",
   "chilanberry": "Chilan Berry",
   "chimechite": "Chimechite",
+  "choiceband": "Choice Band",
   "choicescarf": "Choice Scarf",
+  "choicespecs": "Choice Specs",
   "chopleberry": "Chople Berry",
   "clefablite": "Clefablite",
   "cobaberry": "Coba Berry",
@@ -55,6 +59,7 @@
   "fairyfeather": "Fairy Feather",
   "falinksite": "Falinksite",
   "feraligite": "Feraligite",
+  "flameorb": "Flame Orb",
   "floettite": "Floettite",
   "focusband": "Focus Band",
   "focussash": "Focus Sash",
@@ -74,6 +79,7 @@
   "habanberry": "Haban Berry",
   "hardstone": "Hard Stone",
   "hawluchanite": "Hawluchanite",
+  "heatranite": "Heatranite",
   "heatrock": "Heat Rock",
   "heracronite": "Heracronite",
   "houndoominite": "Houndoominite",
@@ -83,6 +89,8 @@
   "kasibberry": "Kasib Berry",
   "kebiaberry": "Kebia Berry",
   "kingsrock": "King's Rock",
+  "latiasite": "Latiasite",
+  "latiosite": "Latiosite",
   "leek": "Leek",
   "leftovers": "Leftovers",
   "leppaberry": "Leppa Berry",
@@ -105,6 +113,7 @@
   "metalcoat": "Metal Coat",
   "metronome": "Metronome",
   "miracleseed": "Miracle Seed",
+  "mirrorherb": "Mirror Herb",
   "mistyseed": "Misty Seed",
   "muscleband": "Muscle Band",
   "mysticwater": "Mystic Water",
@@ -155,12 +164,15 @@
   "steelixite": "Steelixite",
   "swampertite": "Swampertite",
   "tangaberry": "Tanga Berry",
+  "tatsugirinite": "Tatsugirinite",
   "terrainextender": "Terrain Extender",
+  "toxicorb": "Toxic Orb",
   "twistedspoon": "Twisted Spoon",
   "tyranitarite": "Tyranitarite",
   "venusaurite": "Venusaurite",
   "victreebelite": "Victreebelite",
   "wacanberry": "Wacan Berry",
+  "weaknesspolicy": "Weakness Policy",
   "whiteherb": "White Herb",
   "widelens": "Wide Lens",
   "wiseglasses": "Wise Glasses",
@@ -473,6 +485,7 @@
    "pokemon": "greninja",
    "mega": "greninjamega",
    "megas": [
+    "greninjamega",
     "greninjamega"
    ]
   },
@@ -488,6 +501,13 @@
    "mega": "hawluchamega",
    "megas": [
     "hawluchamega"
+   ]
+  },
+  "heatranite": {
+   "pokemon": "heatran",
+   "mega": "heatranmega",
+   "megas": [
+    "heatranmega"
    ]
   },
   "heracronite": {
@@ -509,6 +529,20 @@
    "mega": "kangaskhanmega",
    "megas": [
     "kangaskhanmega"
+   ]
+  },
+  "latiasite": {
+   "pokemon": "latias",
+   "mega": "latiasmega",
+   "megas": [
+    "latiasmega"
+   ]
+  },
+  "latiosite": {
+   "pokemon": "latios",
+   "mega": "latiosmega",
+   "megas": [
+    "latiosmega"
    ]
   },
   "lopunnite": {
@@ -713,6 +747,15 @@
    "mega": "swampertmega",
    "megas": [
     "swampertmega"
+   ]
+  },
+  "tatsugirinite": {
+   "pokemon": "tatsugiri",
+   "mega": "tatsugiricurlymega",
+   "megas": [
+    "tatsugiricurlymega",
+    "tatsugiridroopymega",
+    "tatsugiristretchymega"
    ]
   },
   "tyranitarite": {

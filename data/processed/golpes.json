@@ -545,6 +545,20 @@
   "poder": 0,
   "alvo": "normal"
  },
+ "conversion": {
+  "nome": "Conversion",
+  "tipo": "Normal",
+  "categoria": "Status",
+  "poder": 0,
+  "alvo": "self"
+ },
+ "conversion2": {
+  "nome": "Conversion 2",
+  "tipo": "Normal",
+  "categoria": "Status",
+  "poder": 0,
+  "alvo": "normal"
+ },
  "copycat": {
   "nome": "Copycat",
   "tipo": "Normal",
@@ -634,6 +648,13 @@
   "tipo": "Normal",
   "categoria": "Physical",
   "poder": 75,
+  "alvo": "normal"
+ },
+ "crushgrip": {
+  "nome": "Crush Grip",
+  "tipo": "Normal",
+  "categoria": "Physical",
+  "poder": 0,
   "alvo": "normal"
  },
  "curse": {
@@ -727,6 +748,13 @@
   "poder": 80,
   "alvo": "normal"
  },
+ "doodle": {
+  "nome": "Doodle",
+  "tipo": "Normal",
+  "categoria": "Status",
+  "poder": 0,
+  "alvo": "adjacentFoe"
+ },
  "doubleedge": {
   "nome": "Double-Edge",
   "tipo": "Normal",
@@ -789,6 +817,13 @@
   "categoria": "Physical",
   "poder": 50,
   "alvo": "normal"
+ },
+ "dragonenergy": {
+  "nome": "Dragon Energy",
+  "tipo": "Dragon",
+  "categoria": "Special",
+  "poder": 150,
+  "alvo": "allAdjacentFoes"
  },
  "dragonpulse": {
   "nome": "Dragon Pulse",
@@ -1826,6 +1861,13 @@
   "poder": 80,
   "alvo": "normal"
  },
+ "lusterpurge": {
+  "nome": "Luster Purge",
+  "tipo": "Psychic",
+  "categoria": "Special",
+  "poder": 95,
+  "alvo": "normal"
+ },
  "machpunch": {
   "nome": "Mach Punch",
   "tipo": "Fighting",
@@ -1846,6 +1888,13 @@
   "categoria": "Status",
   "poder": 0,
   "alvo": "all"
+ },
+ "magmastorm": {
+  "nome": "Magma Storm",
+  "tipo": "Fire",
+  "categoria": "Special",
+  "poder": 100,
+  "alvo": "normal"
  },
  "magneticflux": {
   "nome": "Magnetic Flux",
@@ -1958,6 +2007,13 @@
   "categoria": "Special",
   "poder": 0,
   "alvo": "scripted"
+ },
+ "mistball": {
+  "nome": "Mist Ball",
+  "tipo": "Psychic",
+  "categoria": "Special",
+  "poder": 95,
+  "alvo": "normal"
  },
  "mistyexplosion": {
   "nome": "Misty Explosion",
@@ -2090,6 +2146,13 @@
   "tipo": "Fighting",
   "categoria": "Status",
   "poder": 0,
+  "alvo": "normal"
+ },
+ "orderup": {
+  "nome": "Order Up",
+  "tipo": "Dragon",
+  "categoria": "Physical",
+  "poder": 80,
   "alvo": "normal"
  },
  "outrage": {
@@ -3224,6 +3287,13 @@
   "tipo": "Electric",
   "categoria": "Special",
   "poder": 90,
+  "alvo": "normal"
+ },
+ "thundercage": {
+  "nome": "Thunder Cage",
+  "tipo": "Electric",
+  "categoria": "Special",
+  "poder": 80,
   "alvo": "normal"
  },
  "thunderfang": {

@@ -110,9 +110,10 @@ def processar_pokeapi(pokemon_id: str, dados: dict) -> dict:
 
 
 def baixar_pokeapi(legais: list[str]) -> dict:
-    print(f"Baixando tipos e status base de {len(legais)} Pokémon (PokéAPI)...")
-    lista = baixar_json(f"{config.POKEAPI_BASE}/pokemon?limit=3000")
-    nomes_pokeapi = [p["name"] for p in lista["results"]]
+    # Usa o espelho da PokéAPI no GitHub (mesmos dados): funciona até de onde a pokeapi.co é bloqueada.
+    print(f"Baixando tipos e status base de {len(legais)} Pokémon (PokéAPI no GitHub)...")
+    numeros = numeros_pokeapi(baixar_json(f"{config.POKEAPI_INDICE_BASE}/pokemon/index.json"))
+    nomes_pokeapi = list(numeros)
 
     pokemon = {}
     nao_encontrados = []
@@ -121,7 +122,7 @@ def baixar_pokeapi(legais: list[str]) -> dict:
         if nome is None:
             nao_encontrados.append(pokemon_id)
             continue
-        dados = baixar_json(f"{config.POKEAPI_BASE}/pokemon/{nome}")
+        dados = baixar_json(f"{config.POKEAPI_INDICE_BASE}/pokemon/{numeros[nome]}/index.json")
         pokemon[pokemon_id] = processar_pokeapi(pokemon_id, dados)
         if i % 50 == 0:
             print(f"  {i}/{len(legais)}")
@@ -173,7 +174,7 @@ def processar_smogon(chaos: dict, minimo: float = 1.0) -> dict:
     # Do mais usado para o menos usado.
     pokemon = dict(sorted(pokemon.items(), key=lambda kv: kv[1]["uso"], reverse=True))
     return {
-        "formato": config.FORMAT_ID,
+        "formato": config.STATS_FORMAT_ID,
         "mes": config.STATS_MONTH,
         "rating": config.STATS_RATING,
         "batalhas": chaos["info"].get("number of battles"),
@@ -192,7 +193,7 @@ def baixar_smogon() -> dict:
             "ou o formato mudou. Confira em https://www.smogon.com/stats/ e ajuste src/config.py."
         )
         raise
-    salvar_json(chaos, config.RAW_DATA_DIR / f"{config.FORMAT_ID}-{config.STATS_MONTH}-{config.STATS_RATING}.json")
+    salvar_json(chaos, config.RAW_DATA_DIR / f"{config.STATS_FORMAT_ID}-{config.STATS_MONTH}-{config.STATS_RATING}.json")
     uso = processar_smogon(chaos)
     salvar_json(uso, config.USO_FILE)
     print(f"  {len(uso['pokemon'])} Pokémon, {uso['batalhas']} batalhas")

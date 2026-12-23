@@ -46,6 +46,10 @@ POKEAPI_EXCECOES = {
     "squawkabillyblue": "squawkabilly-blue-plumage",
     "squawkabillyyellow": "squawkabilly-yellow-plumage",
     "squawkabillywhite": "squawkabilly-white-plumage",
+    # Regulamentação M-D
+    "greninjabond": "greninja-battle-bond",
+    "tatsugiri": "tatsugiri-curly",
+    "tatsugiricurlymega": "tatsugiri-curly-mega",
 }
 
 # Formas que só existem durante a batalha: não dá para escolher no time.

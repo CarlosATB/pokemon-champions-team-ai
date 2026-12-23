@@ -111,7 +111,7 @@ Legenda: `[ ]` a fazer · `[~]` em andamento · `[x]` feito e funcionando
 - [x] Arquivo de configuração com a regulamentação/formato atual num só lugar (`src/config.py`)
 - [x] Conta no Streamlit Community Cloud ligada ao GitHub
 - [ ] Confirmar a data de entrega com o professor
-- [~] Confirmar qual regulamentação do Champions usar — configurado M-C (`gen9championsvgc2026regmc`, dados de 2026-09), válida até 2/dez/2026; conferir se surge uma nova antes da entrega
+- [~] Confirmar qual regulamentação do Champions usar — atualizado para a M-D (`gen9championsvgc2026regmd`, 02/12/2026 a 03/03/2027; +28 Pokémon, 4 Megas novas). Estatísticas de uso ainda da M-C (2026-09) até o Smogon publicar as de dez/2026 (começo de jan/2027)
 
 ### Fase 1 — Dados
 - [x] Script que baixa as estatísticas do Smogon (Champions VGC) do mês mais recente — `data/processed/uso.json` (2026-09, 1.631.943 batalhas, 316 Pokémon). Rodar no PC: a nuvem não acessa smogon.com
@@ -293,3 +293,4 @@ Legenda: `[ ]` a fazer · `[~]` em andamento · `[x]` feito e funcionando
 | 08/12/2026 | Fase 5.6, 2ª parte (branch `chat-parte-2`): chat ligado ao time por tool calling. O agente vê o time dos cards, monta times a pedido com o montador do site (recomendação + IA treinada + builds mais usadas) e mostra o botão "Colocar no time"; também sugere trocas e builds. 143 testes passando. |
 | 09/12/2026 | Caixa do chat com o agente de IA mais larga (560px; era 400px), a pedido do Carlos (branch `chat-mais-largo`). 143 testes passando. |
 | 09/12/2026 | Chat gasta menos da metade dos tokens por pergunta (o limite grátis da Groq estourava após 9 perguntas) e explica o erro de limite dizendo quanto esperar; espera curta é automática. 149 testes passando. |
+| 23/12/2026 | Regulamentação M-D (branch `regulamentacao-m-d`): legais (381, +32 formas: Heatran, Latias/Latios, Dondozo, Tatsugiri, Regis, Mega Heatran/Latias/Latios/Tatsugiri...), golpes, itens, habilidades, tipos/status e imagens atualizados. Tipos/status agora vêm do espelho da PokéAPI no GitHub (roda na nuvem). Estatísticas de uso continuam as da M-C até sair dez/2026 no Smogon (`STATS_FORMAT_ID` em `src/config.py`). 166 testes passando. |

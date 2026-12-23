@@ -1632,6 +1632,29 @@
   "mega": false,
   "forma_de_batalha": false
  },
+ "porygonz": {
+  "id": "porygonz",
+  "nome": "Porygon-Z",
+  "tipos": [
+   "Normal"
+  ],
+  "status": {
+   "hp": 85,
+   "atk": 80,
+   "def": 70,
+   "spa": 135,
+   "spd": 75,
+   "spe": 90
+  },
+  "habilidades": [
+   "adaptability",
+   "download",
+   "analytic"
+  ],
+  "especie_base": "porygonz",
+  "mega": false,
+  "forma_de_batalha": false
+ },
  "aerodactyl": {
   "id": "aerodactyl",
   "nome": "Aerodactyl",
@@ -3005,6 +3028,51 @@
   "mega": false,
   "forma_de_batalha": false
  },
+ "grumpig": {
+  "id": "grumpig",
+  "nome": "Grumpig",
+  "tipos": [
+   "Psychic"
+  ],
+  "status": {
+   "hp": 80,
+   "atk": 45,
+   "def": 65,
+   "spa": 90,
+   "spd": 110,
+   "spe": 80
+  },
+  "habilidades": [
+   "thickfat",
+   "owntempo",
+   "gluttony"
+  ],
+  "especie_base": "grumpig",
+  "mega": false,
+  "forma_de_batalha": false
+ },
+ "flygon": {
+  "id": "flygon",
+  "nome": "Flygon",
+  "tipos": [
+   "Ground",
+   "Dragon"
+  ],
+  "status": {
+   "hp": 80,
+   "atk": 100,
+   "def": 80,
+   "spa": 80,
+   "spd": 80,
+   "spe": 100
+  },
+  "habilidades": [
+   "levitate"
+  ],
+  "especie_base": "flygon",
+  "mega": false,
+  "forma_de_batalha": false
+ },
  "altaria": {
   "id": "altaria",
   "nome": "Altaria",
@@ -3048,6 +3116,50 @@
   ],
   "especie_base": "altaria",
   "mega": true,
+  "forma_de_batalha": false
+ },
+ "zangoose": {
+  "id": "zangoose",
+  "nome": "Zangoose",
+  "tipos": [
+   "Normal"
+  ],
+  "status": {
+   "hp": 73,
+   "atk": 115,
+   "def": 60,
+   "spa": 60,
+   "spd": 60,
+   "spe": 90
+  },
+  "habilidades": [
+   "immunity",
+   "toxicboost"
+  ],
+  "especie_base": "zangoose",
+  "mega": false,
+  "forma_de_batalha": false
+ },
+ "seviper": {
+  "id": "seviper",
+  "nome": "Seviper",
+  "tipos": [
+   "Poison"
+  ],
+  "status": {
+   "hp": 73,
+   "atk": 100,
+   "def": 60,
+   "spa": 100,
+   "spd": 60,
+   "spe": 65
+  },
+  "habilidades": [
+   "shedskin",
+   "infiltrator"
+  ],
+  "especie_base": "seviper",
+  "mega": false,
   "forma_de_batalha": false
  },
  "milotic": {
@@ -3156,6 +3268,28 @@
   "especie_base": "castform",
   "mega": false,
   "forma_de_batalha": true
+ },
+ "kecleon": {
+  "id": "kecleon",
+  "nome": "Kecleon",
+  "tipos": [
+   "Normal"
+  ],
+  "status": {
+   "hp": 60,
+   "atk": 90,
+   "def": 70,
+   "spa": 60,
+   "spd": 120,
+   "spe": 40
+  },
+  "habilidades": [
+   "colorchange",
+   "protean"
+  ],
+  "especie_base": "kecleon",
+  "mega": false,
+  "forma_de_batalha": false
  },
  "banette": {
   "id": "banette",
@@ -3486,6 +3620,160 @@
    "toughclaws"
   ],
   "especie_base": "metagross",
+  "mega": true,
+  "forma_de_batalha": false
+ },
+ "regirock": {
+  "id": "regirock",
+  "nome": "Regirock",
+  "tipos": [
+   "Rock"
+  ],
+  "status": {
+   "hp": 80,
+   "atk": 100,
+   "def": 200,
+   "spa": 50,
+   "spd": 100,
+   "spe": 50
+  },
+  "habilidades": [
+   "clearbody",
+   "sturdy"
+  ],
+  "especie_base": "regirock",
+  "mega": false,
+  "forma_de_batalha": false
+ },
+ "regice": {
+  "id": "regice",
+  "nome": "Regice",
+  "tipos": [
+   "Ice"
+  ],
+  "status": {
+   "hp": 80,
+   "atk": 50,
+   "def": 100,
+   "spa": 100,
+   "spd": 200,
+   "spe": 50
+  },
+  "habilidades": [
+   "clearbody",
+   "icebody"
+  ],
+  "especie_base": "regice",
+  "mega": false,
+  "forma_de_batalha": false
+ },
+ "registeel": {
+  "id": "registeel",
+  "nome": "Registeel",
+  "tipos": [
+   "Steel"
+  ],
+  "status": {
+   "hp": 80,
+   "atk": 75,
+   "def": 150,
+   "spa": 75,
+   "spd": 150,
+   "spe": 50
+  },
+  "habilidades": [
+   "clearbody",
+   "lightmetal"
+  ],
+  "especie_base": "registeel",
+  "mega": false,
+  "forma_de_batalha": false
+ },
+ "latias": {
+  "id": "latias",
+  "nome": "Latias",
+  "tipos": [
+   "Dragon",
+   "Psychic"
+  ],
+  "status": {
+   "hp": 80,
+   "atk": 80,
+   "def": 90,
+   "spa": 110,
+   "spd": 130,
+   "spe": 110
+  },
+  "habilidades": [
+   "levitate"
+  ],
+  "especie_base": "latias",
+  "mega": false,
+  "forma_de_batalha": false
+ },
+ "latiasmega": {
+  "id": "latiasmega",
+  "nome": "Latias-Mega",
+  "tipos": [
+   "Dragon",
+   "Psychic"
+  ],
+  "status": {
+   "hp": 80,
+   "atk": 100,
+   "def": 120,
+   "spa": 140,
+   "spd": 150,
+   "spe": 110
+  },
+  "habilidades": [
+   "levitate"
+  ],
+  "especie_base": "latias",
+  "mega": true,
+  "forma_de_batalha": false
+ },
+ "latios": {
+  "id": "latios",
+  "nome": "Latios",
+  "tipos": [
+   "Dragon",
+   "Psychic"
+  ],
+  "status": {
+   "hp": 80,
+   "atk": 90,
+   "def": 80,
+   "spa": 130,
+   "spd": 110,
+   "spe": 110
+  },
+  "habilidades": [
+   "levitate"
+  ],
+  "especie_base": "latios",
+  "mega": false,
+  "forma_de_batalha": false
+ },
+ "latiosmega": {
+  "id": "latiosmega",
+  "nome": "Latios-Mega",
+  "tipos": [
+   "Dragon",
+   "Psychic"
+  ],
+  "status": {
+   "hp": 80,
+   "atk": 130,
+   "def": 100,
+   "spa": 160,
+   "spd": 120,
+   "spe": 110
+  },
+  "habilidades": [
+   "levitate"
+  ],
+  "especie_base": "latios",
   "mega": true,
   "forma_de_batalha": false
  },
@@ -4093,6 +4381,72 @@
    "levitate"
   ],
   "especie_base": "rotom",
+  "mega": false,
+  "forma_de_batalha": false
+ },
+ "heatran": {
+  "id": "heatran",
+  "nome": "Heatran",
+  "tipos": [
+   "Fire",
+   "Steel"
+  ],
+  "status": {
+   "hp": 91,
+   "atk": 90,
+   "def": 106,
+   "spa": 130,
+   "spd": 106,
+   "spe": 77
+  },
+  "habilidades": [
+   "flashfire",
+   "flamebody"
+  ],
+  "especie_base": "heatran",
+  "mega": false,
+  "forma_de_batalha": false
+ },
+ "heatranmega": {
+  "id": "heatranmega",
+  "nome": "Heatran-Mega",
+  "tipos": [
+   "Fire",
+   "Steel"
+  ],
+  "status": {
+   "hp": 91,
+   "atk": 120,
+   "def": 106,
+   "spa": 175,
+   "spd": 141,
+   "spe": 67
+  },
+  "habilidades": [
+   "watercompaction"
+  ],
+  "especie_base": "heatran",
+  "mega": true,
+  "forma_de_batalha": false
+ },
+ "regigigas": {
+  "id": "regigigas",
+  "nome": "Regigigas",
+  "tipos": [
+   "Normal"
+  ],
+  "status": {
+   "hp": 110,
+   "atk": 160,
+   "def": 110,
+   "spa": 80,
+   "spd": 110,
+   "spe": 100
+  },
+  "habilidades": [
+   "slowstart"
+  ],
+  "especie_base": "regigigas",
   "mega": false,
   "forma_de_batalha": false
  },
@@ -4934,6 +5288,27 @@
   "mega": false,
   "forma_de_batalha": false
  },
+ "cryogonal": {
+  "id": "cryogonal",
+  "nome": "Cryogonal",
+  "tipos": [
+   "Ice"
+  ],
+  "status": {
+   "hp": 80,
+   "atk": 50,
+   "def": 50,
+   "spa": 95,
+   "spd": 135,
+   "spe": 105
+  },
+  "habilidades": [
+   "levitate"
+  ],
+  "especie_base": "cryogonal",
+  "mega": false,
+  "forma_de_batalha": false
+ },
  "stunfisk": {
   "id": "stunfisk",
   "nome": "Stunfisk",
@@ -5071,6 +5446,72 @@
   "mega": false,
   "forma_de_batalha": false
  },
+ "cobalion": {
+  "id": "cobalion",
+  "nome": "Cobalion",
+  "tipos": [
+   "Steel",
+   "Fighting"
+  ],
+  "status": {
+   "hp": 91,
+   "atk": 90,
+   "def": 129,
+   "spa": 90,
+   "spd": 72,
+   "spe": 108
+  },
+  "habilidades": [
+   "justified"
+  ],
+  "especie_base": "cobalion",
+  "mega": false,
+  "forma_de_batalha": false
+ },
+ "terrakion": {
+  "id": "terrakion",
+  "nome": "Terrakion",
+  "tipos": [
+   "Rock",
+   "Fighting"
+  ],
+  "status": {
+   "hp": 91,
+   "atk": 129,
+   "def": 90,
+   "spa": 72,
+   "spd": 90,
+   "spe": 108
+  },
+  "habilidades": [
+   "justified"
+  ],
+  "especie_base": "terrakion",
+  "mega": false,
+  "forma_de_batalha": false
+ },
+ "virizion": {
+  "id": "virizion",
+  "nome": "Virizion",
+  "tipos": [
+   "Grass",
+   "Fighting"
+  ],
+  "status": {
+   "hp": 91,
+   "atk": 90,
+   "def": 72,
+   "spa": 90,
+   "spd": 129,
+   "spe": 108
+  },
+  "habilidades": [
+   "justified"
+  ],
+  "especie_base": "virizion",
+  "mega": false,
+  "forma_de_batalha": false
+ },
  "chesnaught": {
   "id": "chesnaught",
   "nome": "Chesnaught",
@@ -5179,6 +5620,28 @@
   "habilidades": [
    "torrent",
    "protean"
+  ],
+  "especie_base": "greninja",
+  "mega": false,
+  "forma_de_batalha": false
+ },
+ "greninjabond": {
+  "id": "greninjabond",
+  "nome": "Greninja-Battle-Bond",
+  "tipos": [
+   "Water",
+   "Dark"
+  ],
+  "status": {
+   "hp": 72,
+   "atk": 95,
+   "def": 67,
+   "spa": 103,
+   "spd": 71,
+   "spe": 122
+  },
+  "habilidades": [
+   "battlebond"
   ],
   "especie_base": "greninja",
   "mega": false,
@@ -7200,6 +7663,48 @@
   "mega": false,
   "forma_de_batalha": false
  },
+ "regieleki": {
+  "id": "regieleki",
+  "nome": "Regieleki",
+  "tipos": [
+   "Electric"
+  ],
+  "status": {
+   "hp": 80,
+   "atk": 100,
+   "def": 50,
+   "spa": 100,
+   "spd": 50,
+   "spe": 200
+  },
+  "habilidades": [
+   "transistor"
+  ],
+  "especie_base": "regieleki",
+  "mega": false,
+  "forma_de_batalha": false
+ },
+ "regidrago": {
+  "id": "regidrago",
+  "nome": "Regidrago",
+  "tipos": [
+   "Dragon"
+  ],
+  "status": {
+   "hp": 200,
+   "atk": 100,
+   "def": 50,
+   "spa": 100,
+   "spd": 50,
+   "spe": 80
+  },
+  "habilidades": [
+   "dragonsmaw"
+  ],
+  "especie_base": "regidrago",
+  "mega": false,
+  "forma_de_batalha": false
+ },
  "meowscarada": {
   "id": "meowscarada",
   "nome": "Meowscarada",
@@ -7311,6 +7816,29 @@
    "speedboost"
   ],
   "especie_base": "espathra",
+  "mega": false,
+  "forma_de_batalha": false
+ },
+ "dondozo": {
+  "id": "dondozo",
+  "nome": "Dondozo",
+  "tipos": [
+   "Water"
+  ],
+  "status": {
+   "hp": 150,
+   "atk": 100,
+   "def": 115,
+   "spa": 65,
+   "spd": 65,
+   "spe": 35
+  },
+  "habilidades": [
+   "unaware",
+   "oblivious",
+   "waterveil"
+  ],
+  "especie_base": "dondozo",
   "mega": false,
   "forma_de_batalha": false
  },
@@ -7517,6 +8045,141 @@
   "mega": true,
   "forma_de_batalha": false
  },
+ "tatsugiri": {
+  "id": "tatsugiri",
+  "nome": "Tatsugiri-Curly",
+  "tipos": [
+   "Dragon",
+   "Water"
+  ],
+  "status": {
+   "hp": 68,
+   "atk": 50,
+   "def": 60,
+   "spa": 120,
+   "spd": 95,
+   "spe": 82
+  },
+  "habilidades": [
+   "commander",
+   "stormdrain"
+  ],
+  "especie_base": "tatsugiri",
+  "mega": false,
+  "forma_de_batalha": false
+ },
+ "tatsugiridroopy": {
+  "id": "tatsugiridroopy",
+  "nome": "Tatsugiri-Droopy",
+  "tipos": [
+   "Dragon",
+   "Water"
+  ],
+  "status": {
+   "hp": 68,
+   "atk": 50,
+   "def": 60,
+   "spa": 120,
+   "spd": 95,
+   "spe": 82
+  },
+  "habilidades": [
+   "commander",
+   "stormdrain"
+  ],
+  "especie_base": "tatsugiri",
+  "mega": false,
+  "forma_de_batalha": false
+ },
+ "tatsugiristretchy": {
+  "id": "tatsugiristretchy",
+  "nome": "Tatsugiri-Stretchy",
+  "tipos": [
+   "Dragon",
+   "Water"
+  ],
+  "status": {
+   "hp": 68,
+   "atk": 50,
+   "def": 60,
+   "spa": 120,
+   "spd": 95,
+   "spe": 82
+  },
+  "habilidades": [
+   "commander",
+   "stormdrain"
+  ],
+  "especie_base": "tatsugiri",
+  "mega": false,
+  "forma_de_batalha": false
+ },
+ "tatsugiricurlymega": {
+  "id": "tatsugiricurlymega",
+  "nome": "Tatsugiri-Curly-Mega",
+  "tipos": [
+   "Dragon",
+   "Water"
+  ],
+  "status": {
+   "hp": 68,
+   "atk": 65,
+   "def": 90,
+   "spa": 135,
+   "spd": 125,
+   "spe": 92
+  },
+  "habilidades": [
+   "specialorder"
+  ],
+  "especie_base": "tatsugiri",
+  "mega": true,
+  "forma_de_batalha": false
+ },
+ "tatsugiridroopymega": {
+  "id": "tatsugiridroopymega",
+  "nome": "Tatsugiri-Droopy-Mega",
+  "tipos": [
+   "Dragon",
+   "Water"
+  ],
+  "status": {
+   "hp": 68,
+   "atk": 65,
+   "def": 90,
+   "spa": 135,
+   "spd": 125,
+   "spe": 92
+  },
+  "habilidades": [
+   "specialorder"
+  ],
+  "especie_base": "tatsugiri",
+  "mega": true,
+  "forma_de_batalha": false
+ },
+ "tatsugiristretchymega": {
+  "id": "tatsugiristretchymega",
+  "nome": "Tatsugiri-Stretchy-Mega",
+  "tipos": [
+   "Dragon",
+   "Water"
+  ],
+  "status": {
+   "hp": 68,
+   "atk": 65,
+   "def": 90,
+   "spa": 135,
+   "spd": 125,
+   "spe": 92
+  },
+  "habilidades": [
+   "specialorder"
+  ],
+  "especie_base": "tatsugiri",
+  "mega": true,
+  "forma_de_batalha": false
+ },
  "pawmot": {
   "id": "pawmot",
   "nome": "Pawmot",
@@ -7637,6 +8300,30 @@
   "mega": false,
   "forma_de_batalha": false
  },
+ "flamigo": {
+  "id": "flamigo",
+  "nome": "Flamigo",
+  "tipos": [
+   "Flying",
+   "Fighting"
+  ],
+  "status": {
+   "hp": 82,
+   "atk": 115,
+   "def": 74,
+   "spa": 75,
+   "spd": 64,
+   "spe": 90
+  },
+  "habilidades": [
+   "scrappy",
+   "tangledfeet",
+   "costar"
+  ],
+  "especie_base": "flamigo",
+  "mega": false,
+  "forma_de_batalha": false
+ },
  "garganacl": {
   "id": "garganacl",
   "nome": "Garganacl",
@@ -7703,6 +8390,30 @@
   ],
   "especie_base": "glimmora",
   "mega": true,
+  "forma_de_batalha": false
+ },
+ "grafaiai": {
+  "id": "grafaiai",
+  "nome": "Grafaiai",
+  "tipos": [
+   "Poison",
+   "Normal"
+  ],
+  "status": {
+   "hp": 63,
+   "atk": 95,
+   "def": 65,
+   "spa": 80,
+   "spd": 72,
+   "spe": 110
+  },
+  "habilidades": [
+   "unburden",
+   "poisontouch",
+   "prankster"
+  ],
+  "especie_base": "grafaiai",
+  "mega": false,
   "forma_de_batalha": false
  },
  "mabosstiff": {
