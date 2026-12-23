@@ -4,6 +4,7 @@ from apoio import precisa_dados
 
 from src.analise import analisar
 from src.leitor import montar_time
+from src import dados
 from src.opcoes import (
     montagem_recomendada, opcoes_de_golpes, opcoes_de_habilidades, opcoes_de_itens, pedra_da_mega,
 )
@@ -14,9 +15,11 @@ pytestmark = precisa_dados
 
 
 def test_opcoes_comecam_pelo_mais_usado():
-    assert opcoes_de_itens("rillaboom")[0] == "miracleseed"
+    # Compara com os dados (o meta muda a cada regulamentação).
+    uso = dados.carregar_uso()["pokemon"]["rillaboom"]
+    assert opcoes_de_itens("rillaboom")[0] == next(iter(uso["itens"]))
     assert opcoes_de_habilidades("rillaboom")[0] == "grassysurge"
-    assert opcoes_de_golpes("rillaboom")[:2] == ["grassyglide", "fakeout"]
+    assert opcoes_de_golpes("rillaboom")[:2] == list(uso["golpes"])[:2]
 
 
 def test_itens_nao_mostram_pedra_mega_de_outro_pokemon():

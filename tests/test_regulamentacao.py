@@ -49,3 +49,11 @@ def test_montar_time_a_pedido_com_pokemon_novo():
     resultado = montar_time_a_pedido(["Heatran"])
     assert resultado["cards"][0]["pokemon"] == "heatran"
     assert all(card_valido(c) for c in resultado["cards"])
+
+
+def test_pokemon_novos_aparecem_nas_estatisticas():
+    uso = dados.carregar_uso()["pokemon"]
+    assert "heatran" in uso and "regidrago" in uso
+    if dados.carregar_uso().get("fonte") == "replays":
+        assert dados.carregar_uso()["formato"] == config.FORMAT_ID
+        assert uso["heatran"]["parceiros"] and uso["heatran"]["itens"]

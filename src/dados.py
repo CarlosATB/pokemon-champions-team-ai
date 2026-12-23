@@ -39,6 +39,17 @@ def carregar_uso() -> dict:
     return _ler(config.USO_FILE)
 
 
+def descricao_do_uso() -> str:
+    """De onde vêm as estatísticas de uso, para mostrar na interface."""
+    uso = carregar_uso()
+    if uso.get("fonte") == "replays":
+        return f"amostra de {uso['batalhas']:,} replays da {config.REGULATION_NAME.split()[-1]}".replace(",", ".")
+    texto = f"Smogon {uso.get('mes')}"
+    if uso.get("formato") != config.FORMAT_ID:
+        texto += " (regulamentação anterior)"
+    return texto
+
+
 @lru_cache
 def carregar_golpes() -> dict:
     """golpe_id -> {nome, tipo, categoria, poder, alvo}"""

@@ -17,7 +17,7 @@ Em todas as abas: o chat com o agente de IA no canto inferior direito (tela_chat
 
 import streamlit as st
 
-from src import config
+from src import config, dados
 from src.leitor import montar_time
 from src.navegacao import ANALISE, MELHORAR, escolher_visao
 from src.tela_chat import mostrar_chat
@@ -42,7 +42,7 @@ def manter_o_time() -> None:
 
 def pagina_montar_o_time() -> None:
     st.caption(f"Analisador e recomendador de times para duplas (VGC) · "
-               f"{config.REGULATION_NAME} · dados de uso de {config.STATS_DESCRICAO}")
+               f"{config.REGULATION_NAME} · dados de uso: {dados.descricao_do_uso()}")
 
     st.header("1. Seu time")
     time = montar_time(tela_montar_o_time())

@@ -1,6 +1,6 @@
 """Leitura dos replays do Pokémon Showdown (src/replays.py). Não precisa de internet."""
 
-from src.replays import ler_log
+from src.replays import ler_ficha, ler_log
 
 LOG = """|j|☆Ana
 |player|p1|Ana|1|1300
@@ -54,3 +54,27 @@ def test_le_golpes_item_habilidade_e_mega():
 def test_sem_vencedor_devolve_none():
     assert ler_log(LOG.replace("|win|Ana", "|tie")) is None
     assert ler_log("") is None
+
+
+# Formatos com Open Team Sheets: a ficha completa vem na linha |showteam|.
+FICHA = ("Gato|Incineroar|SitrusBerry|Intimidate|FakeOut,PartingShot,FlareBlitz,Protect|Careful|32,,2,,32,|M|||50|"
+         "]Urshifu-Rapid-Strike||FocusSash|UnseenFist|SurgingStrikes,CloseCombat,AquaJet,Protect|Adamant|,32,,,2,32||||50|")
+
+
+def test_le_ficha_completa():
+    gato, urshifu = ler_ficha(FICHA)
+    assert gato["especie"] == "incineroar" and gato["item"] == "sitrusberry"
+    assert gato["habilidade"] == "intimidate"
+    assert gato["golpes"] == ["fakeout", "partingshot", "flareblitz", "protect"]
+    assert gato["spread"] == "Careful:32/0/2/0/32/0"
+    assert urshifu["especie"] == "urshifurapidstrike" and urshifu["ficha"]
+
+
+def test_ficha_completa_substitui_o_que_foi_revelado():
+    log = LOG.replace("|start", f"|showteam|p1|{FICHA}\n|start")
+    p1 = ler_log(log)["p1"]
+    especies = [m["especie"] for m in p1]
+    assert especies.count("incineroar") == 1 and especies.count("urshifurapidstrike") == 1
+    gato = next(m for m in p1 if m["especie"] == "incineroar")
+    assert len(gato["golpes"]) == 4 and gato["ficha"]
+    assert len(p1) == 4
