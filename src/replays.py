@@ -48,6 +48,42 @@ def _apelido(posicao: str) -> str:
     return _lado(posicao) + ":" + posicao.split(":", 1)[-1]
 
 
+def ler_ficha(texto: str) -> list[dict]:
+    """Lê a ficha do time no formato "empacotado" do Showdown (linha |showteam|).
+
+    Um Pokémon por bloco, separados por "]"; dentro do bloco, campos separados por "|":
+        apelido|espécie|item|habilidade|golpe1,golpe2,...|natureza|hp,atk,def,spa,spd,spe|...
+    A espécie fica vazia quando é igual ao apelido. Pontos de status vazios valem 0.
+    """
+    ficha = []
+    for bloco in texto.split("]"):
+        campos = bloco.split("|")
+        if len(campos) < 7 or not (campos[0] or campos[1]):
+            continue
+        pontos = [valor or "0" for valor in campos[6].split(",")] if campos[6] else []
+        ficha.append({
+            "especie": to_id(campos[1] or campos[0]),
+            "golpes": [to_id(g) for g in campos[4].split(",") if g][:4],
+            "item": to_id(campos[2]),
+            "habilidade": to_id(campos[3]),
+            "natureza": campos[5],
+            "spread": f"{campos[5]}:{'/'.join(pontos)}" if campos[5] and len(pontos) == 6 else "",
+            "ficha": True,
+        })
+    return ficha
+
+
+def _aplicar_ficha(time: dict, ficha: list[dict]) -> None:
+    """Completa o time (lido da prévia e da batalha) com a ficha completa, se houver."""
+    for completo in ficha:
+        especie = completo["especie"]
+        chave = next((e for e in time if e == especie), None) or next(
+            (e for e in time if especie.startswith(e) or e.startswith(especie)), None)
+        if chave is not None:
+            del time[chave]
+        time[especie] = completo
+
+
 def ler_log(log: str) -> dict | None:
     """Lê o texto do log do Showdown e devolve os dois times e o vencedor.
 
@@ -60,9 +96,12 @@ def ler_log(log: str) -> dict | None:
         |-enditem|p1a: Apelido|Item  -> item revelado (consumido/derrubado)
         |-ability|p1a: Apelido|Habilidade -> habilidade revelada
         |win|Nome                    -> quem venceu
+        |showteam|p1|...             -> ficha completa do time (formatos com Open Team Sheets):
+                                        item, habilidade, os 4 golpes, natureza e pontos de status
     Devolve None se a batalha não terminou com vencedor (empate, log quebrado).
     """
     jogadores, times, apelidos = {}, {"p1": {}, "p2": {}}, {}
+    fichas = {"p1": [], "p2": []}
     vencedor = None
     for linha in log.splitlines():
         partes = linha.split("|")
@@ -101,8 +140,12 @@ def ler_log(log: str) -> dict | None:
                 membro["item"] = to_id(partes[3])
             elif tipo == "-ability" and not membro["habilidade"]:
                 membro["habilidade"] = to_id(partes[3])
+        elif tipo == "showteam" and partes[2] in fichas and len(partes) > 3:
+            fichas[partes[2]] = ler_ficha("|".join(partes[3:]))
         elif tipo == "win":
             vencedor = partes[2]
+    for lado, ficha in fichas.items():
+        _aplicar_ficha(times[lado], ficha)
     if vencedor not in jogadores.values() or not all(len(t) >= 4 for t in times.values()):
         return None
     return {
@@ -153,11 +196,28 @@ def carregar_replays(caminho=config.REPLAYS_FILE) -> list[dict]:
         return json.load(arquivo)["batalhas"]
 
 
-def baixar(quantas: int = QUANTAS_BATALHAS, caminho=config.REPLAYS_FILE) -> list[dict]:
-    batalhas = carregar_replays(caminho)
+def _formato_do_arquivo(caminho) -> str | None:
+    if not caminho.exists():
+        return None
+    with open(caminho, encoding="utf-8") as arquivo:
+        return json.load(arquivo).get("formato")
+
+
+def baixar(quantas: int = QUANTAS_BATALHAS, caminho=config.REPLAYS_FILE,
+           formatos: list[str] | None = None) -> list[dict]:
+    """Baixa replays dos `formatos` (padrão: o da regulamentação atual) e salva em `caminho`.
+
+    Se o arquivo já tem batalhas do MESMO formato, só baixa as novas. Se ele é de
+    outra regulamentação (ex.: M-C), não mistura: as batalhas antigas são descartadas.
+    """
+    formatos = formatos or [config.FORMAT_ID]
+    formato = formatos[0]
+    batalhas = carregar_replays(caminho) if _formato_do_arquivo(caminho) == formato else []
     ja_tem = {b["id"] for b in batalhas}
-    print(f"Procurando {quantas} replays de {config.FORMAT_ID}...")
-    novos = [r for r in buscar_ids(quantas) if r["id"] not in ja_tem]
+    print(f"Procurando {quantas} replays de {', '.join(formatos)}...")
+    por_formato = -(-quantas // len(formatos))  # divide igual entre os formatos
+    encontrados = [r for f in formatos for r in buscar_ids(por_formato, f)]
+    novos = [r for r in encontrados if r["id"] not in ja_tem]
     print(f"  {len(novos)} replays novos para baixar")
     with ThreadPoolExecutor(DOWNLOADS_JUNTOS) as grupo:
         for i, batalha in enumerate(grupo.map(baixar_batalha, novos), 1):
@@ -167,7 +227,7 @@ def baixar(quantas: int = QUANTAS_BATALHAS, caminho=config.REPLAYS_FILE) -> list
                 print(f"  {i}/{len(novos)}")
     caminho.parent.mkdir(parents=True, exist_ok=True)
     with open(caminho, "w", encoding="utf-8") as arquivo:
-        json.dump({"formato": config.FORMAT_ID, "batalhas": batalhas}, arquivo,
+        json.dump({"formato": formato, "batalhas": batalhas}, arquivo,
                   ensure_ascii=False, separators=(",", ":"))
     print(f"  salvo: {caminho.name} ({len(batalhas)} batalhas)")
     return batalhas

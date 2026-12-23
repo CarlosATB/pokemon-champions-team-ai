@@ -16,8 +16,11 @@ def mostrar_mais_usados() -> None:
     uso = dados.carregar_uso()
     pokemon = dados.carregar_pokemon()
     st.title("Os 20 Pokémon mais usados")
-    st.caption(f"{config.REGULATION_NAME} · estatísticas de {config.STATS_DESCRICAO} "
-               f"({uso['batalhas']:,} batalhas)".replace(",", "."))
+    st.caption(f"{config.REGULATION_NAME} · estatísticas: {dados.descricao_do_uso()}"
+               + ("" if uso.get("fonte") == "replays" else f" ({uso['batalhas']:,} batalhas)".replace(",", ".")))
+    if uso.get("fonte") == "replays":
+        st.caption("O Smogon ainda não publicou as estatísticas desta regulamentação: estes números são "
+                   "contados numa amostra de batalhas reais do Showdown, então podem variar mais.")
 
     colunas = st.columns(4)
     for posicao, (pokemon_id, info) in enumerate(list(uso["pokemon"].items())[:QUANTOS], start=1):

@@ -28,8 +28,9 @@ FORMAT_ID = "gen9championsvgc2026regmd"
 STATS_FORMAT_ID = "gen9championsvgc2026regmc"
 STATS_MONTH = "2026-09"
 
-# Texto da interface sobre os dados de uso (avisa quando ainda são da regulamentação anterior).
-STATS_DESCRICAO = STATS_MONTH if STATS_FORMAT_ID == FORMAT_ID else f"{STATS_MONTH} (da M-C)"
+# Enquanto o Smogon não publica: estatísticas tiradas de replays da regulamentação atual
+# (src/uso_replays.py). Formatos buscados: o normal e o melhor de 3 (que mostra a ficha completa).
+REPLAYS_FORMATOS = [FORMAT_ID + "bo3", FORMAT_ID]
 
 # Corte de rating das estatísticas do Smogon.
 # 0 = todas as batalhas | 1500 / 1630 / 1760 = só jogadores mais fortes.
@@ -135,6 +136,8 @@ ITENS_FILE = PROCESSED_DATA_DIR / "itens.json"       # itens legais e Pedras Meg
 HABILIDADES_FILE = PROCESSED_DATA_DIR / "habilidades.json"  # nome bonito das habilidades
 MODELO_FILE = PROCESSED_DATA_DIR / "modelo_nota.json"  # modelo de ML da nota do time (src/modelo_nota.py)
 REPLAYS_FILE = PROCESSED_DATA_DIR / "replays.json"    # batalhas reais (src/replays.py), treino do modelo
+REPLAYS_ATUAIS_FILE = PROCESSED_DATA_DIR / "replays_atuais.json"  # replays da regulamentação atual (src/uso_replays.py)
+USO_SMOGON_FILE = PROCESSED_DATA_DIR / "uso_smogon.json"  # cópia do uso do Smogon, guardada pelo src/uso_replays.py
 # As imagens ficam em static/: o Streamlit serve essa pasta no endereço app/static/
 # (enableStaticServing em .streamlit/config.toml), e o navegador busca cada imagem por lá.
 SPRITES_DIR = ROOT_DIR / "static" / "sprites"  # imagem de cada Pokémon ({id}.png)
