@@ -13,14 +13,23 @@ from pathlib import Path
 # ---------------------------------------------------------------------------
 
 # Nome amigável, usado na interface.
-REGULATION_NAME = "Regulamentação M-C"
+REGULATION_NAME = "Regulamentação M-D"
 
-# Código do formato no Pokémon Showdown / estatísticas do Smogon.
-# Duplas (VGC) do Pokémon Champions, regulamentação M-C.
-FORMAT_ID = "gen9championsvgc2026regmc"
+# Código do formato no Pokémon Showdown (duplas/VGC do Pokémon Champions).
+# M-D vale de 02/12/2026 a 03/03/2027 (a M-C foi de 09/09 a 02/12/2026).
+FORMAT_ID = "gen9championsvgc2026regmd"
 
-# Mês das estatísticas de uso do Smogon (formato AAAA-MM).
+# Formato e mês das estatísticas de uso do Smogon (formato AAAA-MM).
+# O Smogon publica as estatísticas de um mês só no começo do mês seguinte, então
+# as da M-D (dezembro/2026) saem no começo de janeiro/2027. Até lá, usamos as da
+# M-C: a M-D tem TODOS os Pokémon da M-C e mais 28 novos (os novos ficam sem dados de uso).
+# Quando sair: STATS_FORMAT_ID = FORMAT_ID, STATS_MONTH = "2026-12" e
+# rodar `python -m src.baixar_dados smogon` no PC (a nuvem não acessa o smogon.com).
+STATS_FORMAT_ID = "gen9championsvgc2026regmc"
 STATS_MONTH = "2026-09"
+
+# Texto da interface sobre os dados de uso (avisa quando ainda são da regulamentação anterior).
+STATS_DESCRICAO = STATS_MONTH if STATS_FORMAT_ID == FORMAT_ID else f"{STATS_MONTH} (da M-C)"
 
 # Corte de rating das estatísticas do Smogon.
 # 0 = todas as batalhas | 1500 / 1630 / 1760 = só jogadores mais fortes.
@@ -28,7 +37,7 @@ STATS_MONTH = "2026-09"
 STATS_RATING = 1500
 
 # "Mod" do Pokémon Showdown que define quem é legal nesta regulamentação.
-# M-C usa "champions"; a M-B usava "championsregmb".
+# M-C e M-D usam "champions"; a M-B usava "championsregmb".
 SHOWDOWN_MOD = "champions"
 
 # ---------------------------------------------------------------------------
@@ -61,7 +70,7 @@ REPLAYS_BASE = "https://replay.pokemonshowdown.com"
 
 def smogon_chaos_url(
     month: str = STATS_MONTH,
-    format_id: str = FORMAT_ID,
+    format_id: str = STATS_FORMAT_ID,
     rating: int = STATS_RATING,
 ) -> str:
     """URL do arquivo 'chaos' do Smogon: o JSON completo com uso, golpes,

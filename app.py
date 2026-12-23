@@ -42,7 +42,7 @@ def manter_o_time() -> None:
 
 def pagina_montar_o_time() -> None:
     st.caption(f"Analisador e recomendador de times para duplas (VGC) · "
-               f"{config.REGULATION_NAME} · dados de uso de {config.STATS_MONTH}")
+               f"{config.REGULATION_NAME} · dados de uso de {config.STATS_DESCRICAO}")
 
     st.header("1. Seu time")
     time = montar_time(tela_montar_o_time())

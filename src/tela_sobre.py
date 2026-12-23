@@ -30,5 +30,6 @@ def mostrar_sobre() -> None:
 - Até {config.MAX_MEGA_PER_BATTLE} Mega Evolução por batalha. Sem Terastalização.
 - Pontos de status (EVs): até {config.EV_MAX} em cada, {config.EV_TOTAL} no total.
 - Formato no Showdown: `{config.FORMAT_ID}`
+- Estatísticas de uso do Smogon: `{config.STATS_FORMAT_ID}`, {config.STATS_MONTH}
 """
     )

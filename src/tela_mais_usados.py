@@ -16,7 +16,7 @@ def mostrar_mais_usados() -> None:
     uso = dados.carregar_uso()
     pokemon = dados.carregar_pokemon()
     st.title("Os 20 Pokémon mais usados")
-    st.caption(f"{config.REGULATION_NAME} · estatísticas de {config.STATS_MONTH} "
+    st.caption(f"{config.REGULATION_NAME} · estatísticas de {config.STATS_DESCRICAO} "
                f"({uso['batalhas']:,} batalhas)".replace(",", "."))
 
     colunas = st.columns(4)
