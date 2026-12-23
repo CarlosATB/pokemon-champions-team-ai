@@ -1,5 +1,7 @@
 # Pokémon Champions Team AI
 
+[![Tela "Montar o time" do site](docs/site.png)](https://pokemon-champions-team-ai.streamlit.app/)
+
 IA que analisa times de **Pokémon Champions** no formato de **duplas (VGC)**: aponta fraquezas, checa as funções do time e recomenda habilidades, itens, golpes e parceiros com base em dados reais de uso. Feito em **Python + Streamlit**.
 
 > Trabalho prático da disciplina de Inteligência Artificial (CEUB).
@@ -16,6 +18,13 @@ IA que analisa times de **Pokémon Champions** no formato de **duplas (VGC)**: a
 4. **Algoritmo Genético** *(opcional)* — testa trocas no time e vai "evoluindo" para versões com melhor cobertura e sinergia.
 
 Cada sugestão vem com a explicação do **porquê**.
+
+## Quem fez o quê
+
+Trabalho em dupla:
+
+- **Carlos** ([CarlosATB](https://github.com/CarlosATB)) — ideia e planejamento do projeto ([`CHECKLIST.md`](CHECKLIST.md)); dados (Smogon, PokéAPI, Showdown e a amostra de replays da M-D); análise do time por regras (fraquezas, cobertura, funções de duplas, ameaças do meta); sistema de recomendação por co-ocorrência (habilidade, item, golpes, parceiros e substitutos); **quase toda a interface**: tela **Montar o time** no estilo teambuilder (6 cards, sprites, dado, ajustes de EVs/natureza, Importar/Exportar do Showdown), telas de análise e recomendações, **Mais usados**, **Sobre**, tema escuro, grade de tipos e abas no topo; **chat com o agente de IA** (Groq, com tool calling ligado ao time); atualização para a regulamentação M-D; testes e publicação no Streamlit Cloud.
+- **valiinn** ([valiinn](https://github.com/valiinn)) — **IA da análise com Machine Learning** (regressão logística treinada com replays reais: `src/modelo_nota.py`, `src/replays.py`, `src/dicas_ia.py`, aba de gráficos); **Trocar um Pokémon com a IA** (`src/trocas_ia.py`); ajustes visuais (fundo carvão com painéis de vidro, ícones Material Symbols, análise em cards e navegação em 3 visões) e o botão **Auto build**.
 
 ## Formato considerado
 
