@@ -103,13 +103,16 @@ def calcular_uso(batalhas: list[dict], uso_anterior: dict, pedras: dict, nomes: 
         if vezes < MINIMO_DE_TIMES:
             continue
         info = {
-            "nome": nomes.get(chave, {}).get("nome", chave),
+            "nome": uso_anterior.get(chave, {}).get("nome") or nomes.get(chave, {}).get("nome", chave),
             "uso": round(100 * vezes / total_times, 2),
             "parceiros": _porcentagens(parceiros[chave], vezes, minimo),
         }
         if len(fichas[chave]) >= MINIMO_DE_FICHAS:
             info.update(_builds(fichas[chave], minimo, spreads=True))
             info["builds"] = "fichas"
+            # A ficha aberta não mostra os pontos de status (EVs): usa os da regulamentação anterior.
+            if not info["spreads"] and chave in uso_anterior:
+                info["spreads"] = uso_anterior[chave]["spreads"]
         elif chave in uso_anterior:
             anterior = uso_anterior[chave]
             info.update({k: anterior[k] for k in ("habilidades", "itens", "golpes", "spreads")})
@@ -118,7 +121,17 @@ def calcular_uso(batalhas: list[dict], uso_anterior: dict, pedras: dict, nomes: 
             info.update(_builds(fichas[chave] + revelados[chave], minimo, spreads=False))
             info["builds"] = "revelados"
         pokemon[chave] = {k: info[k] for k in
-                          ("nome", "uso", "habilidades", "itens", "golpes", "spreads", "parceiros", "builds")}
+                          ("nome", "habilidades", "itens", "golpes", "spreads", "parceiros", "uso", "builds")}
+
+    # Quem quase não apareceu na amostra continua com os dados da regulamentação anterior
+    # (builds e parceiros), para o site ainda sugerir item/golpes. O uso fica no máximo no
+    # limite que a amostra consegue ver, para não passar à frente de quem foi visto.
+    limite = round(100 * MINIMO_DE_TIMES / total_times, 2)
+    for chave, anterior in uso_anterior.items():
+        if chave not in pokemon and forma_legal(chave, legais or set()) == chave:
+            pokemon[chave] = {**{k: anterior[k] for k in
+                                 ("nome", "habilidades", "itens", "golpes", "spreads", "parceiros")},
+                              "uso": min(anterior["uso"], limite), "builds": "anterior_sem_uso"}
 
     pokemon = dict(sorted(pokemon.items(), key=lambda kv: kv[1]["uso"], reverse=True))
     return {

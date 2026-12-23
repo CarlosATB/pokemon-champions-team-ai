@@ -27,11 +27,14 @@ def test_sugere_o_que_os_jogadores_mais_usam():
     rillaboom = sugestao_de(recomendar_time(time_exemplo("Meta")), "Rillaboom")
     assert rillaboom["habilidade"]["nome"] == "Grassy Surge"
     assert rillaboom["habilidade"]["voce_usa"]
-    assert rillaboom["item"]["melhor"]["nome"] == "Miracle Seed"
+    # Item mais usado segundo os dados (o meta muda a cada regulamentação).
+    item = next(iter(dados.carregar_uso()["pokemon"]["rillaboom"]["itens"]))
+    nome_item = dados.carregar_itens()["legais"][item]
+    assert rillaboom["item"]["melhor"]["nome"] == nome_item
     golpes = [g["nome"] for g in rillaboom["golpes"]["lista"][:4]]
     assert "Fake Out" in golpes and "Grassy Glide" in golpes
     assert rillaboom["natureza_evs"]["natureza"]
-    assert "dos Rillaboom usam Miracle Seed" in rillaboom["item"]["porque"]
+    assert f"dos Rillaboom usam {nome_item}" in rillaboom["item"]["porque"]
 
 
 def test_mega_usa_as_estatisticas_da_mega():
@@ -65,8 +68,10 @@ def test_parceiros_por_coocorrencia():
     time = time_de_nomes(["Rillaboom"])
     parceiros = sugerir_parceiros(time)
     nomes = [p["nome"] for p in parceiros]
-    assert nomes[0] == "Incineroar"  # o parceiro mais comum do Rillaboom nos dados
-    assert parceiros[0]["confianca"] == dados.carregar_uso()["pokemon"]["rillaboom"]["parceiros"]["incineroar"]
+    confiancas = dados.carregar_uso()["pokemon"]["rillaboom"]["parceiros"]
+    assert nomes  # o primeiro é o parceiro mais comum do Rillaboom nos dados (que pode ser uma Mega)
+    assert parceiros[0]["confianca"] == confiancas[parceiros[0]["id"]]
+    assert parceiros[0]["confianca"] == max(confiancas[p["id"]] for p in parceiros)
     assert all(p["porque"] and p["lift"] > 0 for p in parceiros)
 
 
@@ -82,10 +87,10 @@ def test_parceiros_nao_repetem_especie_nem_segunda_mega():
 def test_substituto_cobre_as_fraquezas():
     resultado = sugerir_substitutos(time_exemplo("Time com problemas"))
     assert resultado["fraquezas"]  # time cheio de dragões: Gelo, Fada...
-    melhor = resultado["substitutos"][0]
-    assert melhor["cobre"]
-    assert 0 <= melhor["nota"] <= 100
-    assert "Resiste a" in melhor["porque"]
+    assert all(0 <= s["nota"] <= 100 for s in resultado["substitutos"])
+    # Pelo menos um dos sugeridos cobre as fraquezas (a nota também pesa parceria e funções).
+    cobrem = [s for s in resultado["substitutos"] if s["cobre"]]
+    assert cobrem and all("Resiste a" in s["porque"] for s in cobrem)
 
 
 def test_substitutos_trazem_a_funcao_essencial_que_falta():

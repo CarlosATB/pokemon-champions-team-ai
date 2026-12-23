@@ -25,6 +25,8 @@ FORMAT_ID = "gen9championsvgc2026regmd"
 # M-C: a M-D tem TODOS os Pokémon da M-C e mais 28 novos (os novos ficam sem dados de uso).
 # Quando sair: STATS_FORMAT_ID = FORMAT_ID, STATS_MONTH = "2026-12" e
 # rodar `python -m src.baixar_dados smogon` no PC (a nuvem não acessa o smogon.com).
+# Enquanto isso, o uso.json pode vir de replays da M-D: `python -m src.uso_replays`
+# (o uso do Smogon fica guardado em uso_smogon.json; o comando smogon acima o substitui).
 STATS_FORMAT_ID = "gen9championsvgc2026regmc"
 STATS_MONTH = "2026-09"
 
